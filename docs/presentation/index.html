@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QA Harness</title>
+<meta name="description" content="A guardrailed workspace for QA work with AI coding agents. Investigate first, then change code.">
+<link rel="icon" href="img/logo-mark-128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root { --blue: #0a84e8; --violet: #6c43b5; --cyan: #0fcad4; --green: #5dc39b; --bg: #fffffa; --bg-alt: #f7f7ed; --surface: #ffffff; --ink: #242424; --ink-2: #3d3d3d; --muted: #616161; --line: #e6e6e6; --link: #0563b3; --accent-ink: #4b2c84; --on-accent: #ffffff; --focus: #0a84e8; --gate-bg: #f1ecfa; --gate-line: #6c43b5; --gate-ink: #4b2c84; --info-bg: #e7f2fd; --code-bg: #1a1a1d; --code-fg: #fffffa; --code-muted: #8d8d96; --code-line: #3d3d44; --code-btn: #313137; --code-btn-line: #3d3d44; --code-btn-hover: #3a3a41; --code-ok: #5dc39b; --ok: #1d7a55; --ok-bg: #e3f5ed; --stop: #b3302b; --stop-bg: #fbe9e8; --shadow: rgba(36, 36, 36, .12); --scrim: rgba(20, 20, 22, .82);
+  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --grad: linear-gradient(100deg, var(--blue) 0%, var(--violet) 55%, var(--cyan) 100%);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --blue: #0a84e8; --violet: #6c43b5; --cyan: #0fcad4; --green: #5dc39b; --bg: #1a1a1d; --bg-alt: #1f1f23; --surface: #242428; --ink: #fffffa; --ink-2: #d4d4cc; --muted: #d4d4cc; --line: #3d3d44; --link: #5fb0f5; --accent-ink: #a283e0; --on-accent: #141416; --focus: #7be6eb; --gate-bg: #33285a; --gate-line: #a283e0; --gate-ink: #cdb9f2; --info-bg: #17304a; --code-bg: #141416; --code-fg: #fffffa; --code-muted: #8d8d96; --code-line: #3d3d44; --code-btn: #313137; --code-btn-line: #3d3d44; --code-btn-hover: #3a3a41; --code-ok: #5dc39b; --ok: #5dc39b; --ok-bg: #16352a; --stop: #f2908b; --stop-bg: #3d1b1a; --shadow: rgba(0, 0, 0, .5); --scrim: rgba(8, 8, 10, .88); color-scheme: dark; } }
+:root[data-theme="dark"] { --blue: #0a84e8; --violet: #6c43b5; --cyan: #0fcad4; --green: #5dc39b; --bg: #1a1a1d; --bg-alt: #1f1f23; --surface: #242428; --ink: #fffffa; --ink-2: #d4d4cc; --muted: #d4d4cc; --line: #3d3d44; --link: #5fb0f5; --accent-ink: #a283e0; --on-accent: #141416; --focus: #7be6eb; --gate-bg: #33285a; --gate-line: #a283e0; --gate-ink: #cdb9f2; --info-bg: #17304a; --code-bg: #141416; --code-fg: #fffffa; --code-muted: #8d8d96; --code-line: #3d3d44; --code-btn: #313137; --code-btn-line: #3d3d44; --code-btn-hover: #3a3a41; --code-ok: #5dc39b; --ok: #5dc39b; --ok-bg: #16352a; --stop: #f2908b; --stop-bg: #3d1b1a; --shadow: rgba(0, 0, 0, .5); --scrim: rgba(8, 8, 10, .88); color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; overflow-x: clip; }
+.wrap { max-width: 1120px; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 700px) { .wrap { padding-inline: 28px; } }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; line-height: 1.2; }
+p { margin: 0; }
+a { color: var(--link); }
+button { font: inherit; color: inherit; }
+code { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Hero: brand stripe, mark, title, lead and the counts read from the catalog. */
+.hero { position: relative; padding-block: 2.75rem 2.5rem; background: var(--bg-alt); border-bottom: 1px solid var(--line); }
+.hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--grad); }
+.hero .wrap { display: grid; gap: 1.1rem; }
+.brand { display: flex; align-items: center; gap: .8rem; }
+.brand img { width: 52px; height: 52px; }
+.brand p { font-size: .86rem; color: var(--muted); font-weight: 600; line-height: 1.35; }
+.brand b { display: block; color: var(--ink); font-size: 1rem; font-weight: 800; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.02em; max-width: 18ch; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .lead { max-width: 64ch; font-size: 1.1rem; color: var(--ink-2); }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; margin: .6rem 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.counts li { padding: .8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: .88rem; font-weight: 600; line-height: 1.3; }
+.counts b { display: block; font-size: 1.9rem; font-weight: 800; color: var(--ink); line-height: 1.15; }
+.ctas { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; }
+.btn { display: inline-block; padding: .55rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: .92rem; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* Sticky index: one strip that scrolls within itself when it does not fit. */
+nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.toc ul { display: flex; gap: .15rem; list-style: none; margin: 0 -.5rem; padding: .5rem 0; overflow-x: auto; scrollbar-width: none; font-size: .82rem; font-weight: 700; }
+nav.toc ul::-webkit-scrollbar { display: none; }
+nav.toc a { display: block; white-space: nowrap; text-decoration: none; color: var(--ink-2); padding: .3rem .65rem; border-radius: 999px; }
+nav.toc a:hover { background: var(--info-bg); }
+nav.toc a[aria-current] { background: var(--ink); color: var(--bg); }
+nav.toc a:focus-visible { outline-offset: -3px; }
+
+main { display: grid; gap: 4.5rem; padding-block: 3.5rem 4.5rem; }
+section.block { display: grid; gap: 1.5rem; scroll-margin-top: 4rem; min-width: 0; }
+section.block > * { min-width: 0; }
+.block > h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); font-weight: 800; letter-spacing: -.01em; }
+.block > h2::before { content: ""; display: block; width: 44px; height: 4px; border-radius: 4px; background: var(--grad); margin-bottom: .8rem; }
+.block > h2 + p.sub { color: var(--muted); max-width: 70ch; font-size: 1.05rem; margin-top: -.6rem; }
+.block h3 { font-size: 1.12rem; font-weight: 800; }
+.text { display: grid; gap: .9rem; max-width: 70ch; min-width: 0; }
+.text > * { min-width: 0; }
+.text p, .text li { color: var(--ink-2); }
+.text ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; align-items: start; }
+.two > * { min-width: 0; }
+.two > .text { max-width: none; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.card { padding: 1.1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .45rem; align-content: start; }
+.card h3 { font-size: 1.02rem; }
+.card p { color: var(--muted); font-size: .94rem; }
+
+/* Commands: one row per command, the button in its own column and the text wrapping. */
+.cmd { background: var(--code-bg); color: var(--code-fg); border-radius: 12px; min-width: 0; border: 1px solid var(--code-line); }
+.cl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .75rem; align-items: start; padding: .6rem .6rem .6rem 1rem; }
+.cl + .cl { border-top: 1px solid var(--code-line); }
+.cl pre { grid-column: 1; margin: 0; padding: .2rem 0; font-family: var(--mono); font-size: .84rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl pre code { font-size: 1em; }
+.cl .t { display: inline-block; max-width: 100%; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl .note { grid-column: 1 / -1; font-family: var(--mono); font-size: .76rem; line-height: 1.5; color: var(--code-muted); overflow-wrap: anywhere; }
+.copy { grid-column: 2; font-weight: 700; font-size: .72rem; min-width: 4.4rem; text-align: center; color: var(--code-fg); background: var(--code-btn); border: 1px solid var(--code-btn-line); border-radius: 6px; padding: .32rem .55rem; cursor: pointer; }
+.copy:hover { background: var(--code-btn-hover); }
+.copy.ok { border-color: var(--code-ok); color: var(--code-ok); }
+.steps { display: grid; gap: 1.1rem; counter-reset: st; list-style: none; margin: 0; padding: 0; }
+.steps > li { display: grid; gap: .45rem; min-width: 0; }
+.steps > li > p:first-child { font-weight: 700; }
+.steps > li > p:first-child::before { counter-increment: st; content: counter(st) ". "; color: var(--blue); }
+
+/* Diagrams, screenshots and videos */
+figure { margin: 0; }
+figure.demo, figure.shot { display: grid; gap: .6rem; align-content: start; min-width: 0; }
+.diagram .zoom { background: var(--bg); }
+.vid { position: relative; max-width: 100%; background: var(--code-bg); border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
+.vid video { display: block; width: 100%; height: 100%; }
+.play { position: absolute; inset: 0; margin: auto; width: clamp(56px, 16%, 84px); aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: #fff; color: var(--blue); box-shadow: 0 0 0 8px rgba(36, 36, 36, .45); }
+.play[hidden] { display: none; }
+.play svg { width: 52%; height: 52%; fill: currentColor; }
+figcaption { font-size: .88rem; color: var(--muted); }
+figcaption strong { color: var(--ink); }
+.dur { font-variant-numeric: tabular-nums; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; }
+.gallery .wide { grid-column: 1 / -1; }
+.videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.5rem; }
+.zoom { position: relative; display: block; width: 100%; padding: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: zoom-in; }
+.zoom img { display: block; width: 100%; height: auto; }
+.lens { position: absolute; right: .5rem; bottom: .5rem; font-size: .72rem; font-weight: 700; padding: .2rem .65rem; border-radius: 999px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.zoom:hover, .zoom:focus-visible { border-color: var(--blue); }
+dialog.viewer { width: min(96vw, 1400px); max-width: none; max-height: 94vh; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); overflow: hidden; }
+dialog.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+dialog.viewer::backdrop { background: var(--scrim); }
+.viewer-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem .7rem .6rem 1rem; border-bottom: 1px solid var(--line); }
+.viewer-top p { font-weight: 800; }
+.viewer-top button { font-size: .82rem; font-weight: 700; padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.viewer-img { overflow: auto; background: var(--bg); }
+.viewer-img img { display: block; width: max(100%, 900px); max-width: none; height: auto; }
+
+/* Tables */
+.table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody th { font-weight: 700; }
+td { color: var(--ink-2); }
+.gid { display: block; font-weight: 500; font-size: .76rem; color: var(--muted); margin-top: .15rem; }
+.table.stack tbody th { width: 30%; }
+.table.stack td:last-child { width: 1%; white-space: nowrap; }
+.pill { display: inline-block; font-size: .76rem; font-weight: 800; line-height: 1.35; padding: .15rem .6rem; border-radius: 999px; }
+.pill.stop { background: var(--stop-bg); color: var(--stop); }
+.pill.gate { background: var(--gate-bg); color: var(--gate-ink); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table.stack table, .table.stack tbody { display: block; }
+  .table.stack tr { display: grid; gap: .35rem; padding: .8rem .9rem; border-bottom: 1px solid var(--line); }
+  .table.stack tr:last-child { border-bottom: 0; }
+  .table.stack tbody th, .table.stack td, .table.stack td:last-child { display: block; width: auto; padding: 0; border: 0; white-space: normal; }
+}
+
+/* Two failure modes */
+.fails { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1.25rem; }
+.fails > div { padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: .6rem; align-content: start; }
+.fails .risk { color: var(--muted); }
+.fails ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; }
+.fails li { padding-left: 1.5rem; position: relative; color: var(--ink-2); font-size: .94rem; }
+.fails li::before { content: "\2713"; position: absolute; left: 0; color: var(--ok); font-weight: 800; }
+.fails li b { color: var(--ink); }
+
+/* Roles: one block per area with its personas. */
+.area { display: grid; gap: .8rem; }
+.area + .area { margin-top: .6rem; }
+.area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; }
+.area-head p { color: var(--muted); font-size: .94rem; }
+.area-k { display: grid; font-size: .8rem; color: var(--muted); line-height: 1.4; }
+.area-k b { font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+.role { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--rol); border-radius: 14px; padding: 1rem 1.15rem 1.15rem; display: grid; gap: .7rem; align-content: start; min-width: 0; }
+.role h4 { font-size: 1.08rem; font-weight: 800; }
+.kind { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-left: .3rem; }
+.prop { font-weight: 600; color: var(--ink-2); font-size: .95rem; }
+.role dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .8rem; font-size: .85rem; }
+.role dt { color: var(--muted); font-weight: 700; }
+.role dd { margin: 0; overflow-wrap: anywhere; color: var(--ink-2); }
+.sw { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: .45em; border: 1px solid var(--line); background: var(--sw); vertical-align: -.02em; }
+.group { display: grid; gap: .4rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.lbl { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+.chips li { font-size: .76rem; font-weight: 700; line-height: 1.35; padding: .15rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); }
+.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; font-size: .84rem; color: var(--ink-2); }
+.presets code { color: var(--accent-ink); }
+.skills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); column-gap: 2rem; align-items: start; }
+.skills li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: .2rem; padding: .8rem 0; border-top: 1px solid var(--line); min-width: 0; }
+.sk { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .1rem .75rem; }
+.sk code { color: var(--muted); font-size: .74rem; }
+.skills p { color: var(--muted); font-size: .88rem; }
+.skills .ask { color: var(--accent-ink); font-style: italic; }
+
+/* Ticket map */
+.map { display: grid; gap: .5rem; }
+.phase-n { font-size: .72rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: .4rem; }
+.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: 1.6rem; }
+.flow li { position: relative; flex: 1 1 13rem; max-width: 19rem; padding: .75rem .9rem; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--rol); border-radius: 12px; }
+.flow li + li::before { content: "\2192"; position: absolute; left: -1.3rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 800; }
+.flow li.gate { background: var(--gate-bg); border: 2px solid var(--gate-line); }
+.flow .head { display: flex; gap: .5rem; align-items: center; }
+.flow .n { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .84rem; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--rol); color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, .6); }
+.flow li.gate .n { border-radius: 6px; }
+.flow .who { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: .3rem; }
+.flow li.gate .who { color: var(--gate-ink); }
+.flow .skill { font-size: .8rem; color: var(--accent-ink); font-family: var(--mono); }
+.flow .produces, .flow .control { font-size: .84rem; color: var(--muted); margin-top: .2rem; }
+.flow .control { color: var(--ink-2); }
+.next { font-size: .84rem; font-weight: 700; color: var(--gate-ink); padding-left: .2rem; }
+.next::before { content: "\2193  "; }
+@media (max-width: 560px) { .flow { gap: 1.4rem; } .flow li { max-width: none; } .flow li + li::before { content: "\2193"; left: 1.2rem; top: -1.25rem; transform: none; } }
+
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; }
+.status > div, .roadmap > div { padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.status h3, .roadmap h3 { font-size: 1rem; margin-bottom: .6rem; }
+.status ul, .roadmap ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .45rem; color: var(--ink-2); font-size: .94rem; }
+.status .yes h3, .roadmap .done h3 { color: var(--ok); }
+.status .no h3 { color: var(--stop); }
+.roadmap .todo h3 { color: var(--gate-ink); }
+.roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1.25rem; }
+.faq details { border-bottom: 1px solid var(--line); padding: .85rem 0; }
+.faq summary { cursor: pointer; font-weight: 800; }
+.faq details p { color: var(--ink-2); margin: .5rem 0 0; max-width: 78ch; }
+@media print { .faq details > p { display: block; } }
+footer { border-top: 1px solid var(--line); padding-block: 1.6rem 2.6rem; color: var(--muted); font-size: .88rem; background: var(--bg-alt); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+footer .who { display: flex; align-items: center; gap: .7rem; }
+footer img { width: 32px; height: 32px; flex: none; }
+footer a { color: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  nav.toc a { transition: background-color .2s ease, color .2s ease; }
+  .copy { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+  .copy.ok { animation: copied .35s ease; }
+  .role, .zoom, .card { transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+  .role:hover, .zoom:hover { transform: translateY(-2px); box-shadow: 0 8px 22px var(--shadow); }
+}
+@keyframes copied { 0% { transform: scale(.92); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="brand"><img src="img/logo-mark-128.png" alt="The Virginia mark" width="52" height="52"><p><b>QA Harness</b>by The Virginia &middot; Gaston Genaud</p></div>
+  <h1>Investigate first, <span class="grad">then change code</span></h1>
+  <p class="lead">A guardrailed workspace for QA work with AI coding agents. Roles, skills and rules on top of Claude Code, and every decision point belongs to a person.</p>
+  <ul class="counts">
+    <li><b>6</b>areas</li><li><b>11</b>personas</li><li><b>21</b>skills</li><li><b>11</b>guardrails</li><li><b>3</b>human gates</li>
+  </ul>
+  <div class="ctas"><a class="btn primary" href="#try">Try the demo</a><a class="btn" href="https://github.com/GastonAGenaud/qa-harness">GitHub</a></div>
+</div></header>
+
+<nav class="toc" aria-label="Contents"><div class="wrap"><ul><li><a href="#idea">Idea</a></li><li><a href="#failures">Two failures</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#flow">Ticket flow</a></li><li><a href="#guardrails">Guardrails</a></li><li><a href="#roles">Roles &amp; skills</a></li><li><a href="#approvals">Approvals &amp; audit</a></li><li><a href="#memory">Memory &amp; runbooks</a></li><li><a href="#layouts">Layouts</a></li><li><a href="#try">Try it</a></li><li><a href="#videos">Videos</a></li><li><a href="#status">Status &amp; limits</a></li><li><a href="#faq">FAQ</a></li><li><a href="#license">License</a></li></ul></div></nav>
+
+<main class="wrap">
+<section class="block" id="idea">
+  <h2>The idea</h2>
+  <p class="sub">QA Harness is a folder you clone once per project and open with Claude Code. It turns a general-purpose coding agent into a QA team with roles, skills and rules, and gives every decision point back to a person.</p>
+  <div class="cards">
+    <div class="card"><h3>Investigate first</h3><p>No code change in <code>repos/</code> without a report with evidence in <code>investigations/&lt;TICKET&gt;.md</code>. The agent writes it and stops; a person approves it.</p></div>
+    <div class="card"><h3>Approval is human</h3><p>The agent cannot mark its own report as ready, publish, log hours or write to a ticket without confirmation. Approvals are bound to the report's sha256.</p></div>
+    <div class="card"><h3>Controls that run</h3><p>The rules live in a <code>PreToolUse</code> hook that runs before every tool call and in a validator for test documents. They do not depend on the model remembering them.</p></div>
+    <div class="card"><h3>Project data stays out</h3><p>The harness never versions project data: <code>project/</code>, <code>investigations/</code> and <code>repos/</code> are ignored, and <code>sync</code> refuses to publish them.</p></div>
+  </div>
+</section>
+
+<section class="block" id="failures">
+  <h2>Two ways an agent fails at QA</h2>
+  <p class="sub">Coding agents are fast and confident. In QA that is a risk. Each failure mode has its own controls in the harness.</p>
+  <div class="fails">
+    <div><h3>It doesn't see what matters</h3><p class="risk">It changes code before understanding the ticket, fills gaps with guesses and calls untested things done.</p>
+      <ul>
+        <li><b>Report first.</b> Without an approved report the hook blocks edits in <code>repos/</code> (<code>report-first</code>).</li>
+        <li><b>Evidence for every claim:</b> <code>file:line</code>, build, query or ticket quote. What was not checked is marked <em>unverified</em>.</li>
+        <li><b>Approval bound to content.</b> If the report changes after approval, work stops again (<code>human-approval</code>).</li>
+        <li><b>Context loaded first:</b> the <code>SessionStart</code> hook and the <code>load-context</code> skill bring project, reports and memory into every session.</li>
+      </ul></div>
+    <div><h3>It fills with noise</h3><p class="risk">Generic test cases, inflated coverage, findings without a source, silenced tests and warnings nobody reads.</p>
+      <ul>
+        <li><b>A validator, not the model's word:</b> traces, evidence per row, RTM and coverage sums are checked by a script at the end of every turn.</li>
+        <li><b>Tests stay active:</b> <code>@skip</code>, <code>.only</code> or deleting a test is blocked (<code>tests-active</code>).</li>
+        <li><b>One category per failure:</b> <code>test/framework</code>, <code>data</code>, <code>environment/backend</code> or <code>product</code>. Only the first is fixed in the automation repos.</li>
+        <li><b>Memory and runbooks with sources,</b> so the same thing is not investigated twice.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="block" id="architecture">
+  <h2>Architecture</h2>
+  <p class="sub">Layouts open agent sessions per role. Hooks inject context, guard every tool call and validate at the end of a turn. The CLI manages the catalog, memory, the audit log, approvals and sync. <code>catalog.json</code> is the single source of truth.</p>
+  <figure class="shot wide diagram">
+  <button type="button" class="zoom" data-title="Architecture" aria-haspopup="dialog" aria-label="Enlarge: Architecture"><img src="img/architecture.svg" alt="Architecture: layouts open agent sessions; hooks inject context, guard tool calls and validate; the CLI manages catalog, memory, audit log, approvals and sync" width="1200" height="740"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Architecture.</strong> Git hooks are an optional second layer for tools without hook support.</figcaption>
+</figure>
+</section>
+
+<section class="block" id="flow">
+  <h2>Ticket flow</h2>
+  <p class="sub">How a ticket moves forward and where it stops until the QA person decides. 10 steps in 3 phases, with human gates at steps 3, 6 and 9.</p>
+  <figure class="shot wide diagram">
+  <button type="button" class="zoom" data-title="The catalog map" aria-haspopup="dialog" aria-label="Enlarge: The catalog map"><img src="img/ticket-flow.svg" alt="10 steps from load context to close, with human gates at steps 3, 6 and 9" width="1200" height="676"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>The catalog map.</strong> Three phases of agent work, each ending in a human gate.</figcaption>
+</figure>
+  <div class="map"><div class="phase"><p class="phase-n">Phase 1</p><ol class="flow"><li class="step" style="--rol: #0a84e8">
+  <p class="head"><span class="n">1</span><b>Load context</b></p>
+  <p class="who">Orchestrator</p><p class="skill">/load-context</p><p class="produces">project, ticket and memory context</p>
+</li><li class="step" style="--rol: #0fcad4">
+  <p class="head"><span class="n">2</span><b>Investigate</b></p>
+  <p class="who">Investigator</p><p class="skill">/investigate-ticket</p><p class="produces">investigations/&lt;TICKET&gt;.md</p>
+</li><li class="gate" style="--rol: var(--violet)">
+  <p class="head"><span class="n">3</span><b>Approve the report</b></p>
+  <p class="who">The QA person decides</p><p class="control">The QA person approves the report with &quot;approve &lt;TICKET&gt;&quot;: the hash, who and when are recorded. The hook blocks code until then, and again if the report changes afterwards.</p>
+</li></ol></div><p class="next">If the person approves, the next phase starts</p><div class="phase"><p class="phase-n">Phase 2</p><ol class="flow"><li class="step" style="--rol: #5fb0f5">
+  <p class="head"><span class="n">4</span><b>Analyze</b></p>
+  <p class="who">QA Analyst</p><p class="skill">/design-test-cases</p><p class="produces">&lt;TICKET&gt;-analysis.md</p><p class="control">Validator: identifiers, evidence and final status.</p>
+</li><li class="step" style="--rol: #a283e0">
+  <p class="head"><span class="n">5</span><b>Design test cases</b></p>
+  <p class="who">Test Designer</p><p class="skill">/design-test-cases</p><p class="produces">&lt;TICKET&gt;-cases.md</p><p class="control">Validator: traces, RTM and coverage totals.</p>
+</li><li class="gate" style="--rol: var(--violet)">
+  <p class="head"><span class="n">6</span><b>Approve the test cases</b></p>
+  <p class="who">The QA person decides</p><p class="control">The QA person reviews the coverage and the gaps.</p>
+</li></ol></div><p class="next">If the person approves, the next phase starts</p><div class="phase"><p class="phase-n">Phase 3</p><ol class="flow"><li class="step" style="--rol: #6c43b5">
+  <p class="head"><span class="n">7</span><b>Automate</b></p>
+  <p class="who">Automation Engineer</p><p class="skill">/automate-test-case</p><p class="produces">ticket branch and run</p><p class="control">Hook: no disabled tests, no bulk git add.</p>
+</li><li class="step" style="--rol: #0a9aa2">
+  <p class="head"><span class="n">8</span><b>Integrate</b></p>
+  <p class="who">CI/CD</p><p class="skill">/review-pipeline</p><p class="produces">validation build</p>
+</li><li class="gate" style="--rol: var(--violet)">
+  <p class="head"><span class="n">9</span><b>Confirm commit, push and PR</b></p>
+  <p class="who">The QA person decides</p><p class="control">Nothing is published without confirmation. The hook blocks pushes to protected branches.</p>
+</li><li class="step" style="--rol: #e8b44a">
+  <p class="head"><span class="n">10</span><b>Close</b></p>
+  <p class="who">Admin</p><p class="skill">/log-hours</p><p class="produces">ticket summary and hours proposal</p><p class="control">Every external write asks for confirmation.</p>
+</li></ol></div></div>
+  <div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">map</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js map" aria-label="Copy: node bin/qa.js map">Copy</button><p class="note"># the same map in the terminal</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">status</span> <span class="t">--json</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js status --json" aria-label="Copy: node bin/qa.js status --json">Copy</button><p class="note"># each ticket&#x27;s current step</p></div></div>
+</section>
+
+<section class="block" id="guardrails">
+  <h2>Guardrails</h2>
+  <p class="sub">11 rules enforced by <code>.claude/hooks/guard.js</code> before every edit, command and connector call. Each one allows, blocks or asks for confirmation, and leaves a line in the audit log.</p>
+  <figure class="shot wide diagram">
+  <button type="button" class="zoom" data-title="Guardrail cycle" aria-haspopup="dialog" aria-label="Enlarge: Guardrail cycle"><img src="img/guardrail-cycle.svg" alt="The agent tries a tool call, guard.js allows, asks to confirm or blocks, and the audit log keeps the trace" width="1200" height="600"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Guardrail cycle.</strong> Allow, confirm or block, and always a trace.</figcaption>
+</figure>
+  <div class="table stack"><table><thead><tr><th>Rule</th><th>What it covers</th><th>Effect</th></tr></thead><tbody><tr><th scope="row">Report first<code class="gid">report-first</code></th><td>No edits in repos/ without an approved investigations/&lt;TICKET&gt;.md, or if the report changed after approval.</td><td><span class="pill stop">block</span></td></tr><tr><th scope="row">Approval is human<code class="gid">human-approval</code></th><td>The agent cannot write Status: ready, run approve or unapprove, or touch the approvals record.</td><td><span class="pill stop">block</span></td></tr><tr><th scope="row">Tests are not silenced<code class="gid">tests-active</code></th><td>Adding @skip, @Ignore, .skip or .only, or deleting a test.</td><td><span class="pill stop">block</span></td></tr><tr><th scope="row">Read-only data<code class="gid">read-only-data</code></th><td>SQL writes against the project&#x27;s databases.</td><td><span class="pill stop">block</span></td></tr><tr><th scope="row">Protected branches<code class="gid">protected-branches</code></th><td>Direct push to main, master, develop or dev.</td><td><span class="pill stop">block</span></td></tr><tr><th scope="row">Clean commits<code class="gid">clean-commits</code></th><td>Bulk git add and messages with tool attribution.</td><td><span class="pill stop">block</span></td></tr><tr><th scope="row">External writes<code class="gid">external-writes</code></th><td>Creating or editing tickets, commenting and logging hours through a connector.</td><td><span class="pill gate">confirm</span></td></tr><tr><th scope="row">Confidentiality<code class="gid">confidentiality</code></th><td>Project material lives in folders that are not versioned in the harness repository.</td><td><span class="pill neutral">doctor check</span> <span class="pill neutral">fixed</span></td></tr><tr><th scope="row">The agent does not touch the audit log<code class="gid">protected-audit-log</code></th><td>Editing or deleting project/audit-log.jsonl. Every block, confirmation, approval and guardrail change is chained to the previous one.</td><td><span class="pill stop">block</span> <span class="pill neutral">fixed</span></td></tr><tr><th scope="row">Credentials belong to the person<code class="gid">protected-secrets</code></th><td>Reading, showing or entering the timesheet API key from the agent.</td><td><span class="pill stop">block</span> <span class="pill neutral">fixed</span></td></tr><tr><th scope="row">The agent does not change guardrails<code class="gid">protected-guardrails</code></th><td>Turning a guardrail off or on, adding one, or editing the hook and its configuration is done by the person from their terminal or the layout.</td><td><span class="pill stop">block</span> <span class="pill neutral">fixed</span></td></tr></tbody></table></div>
+  <div class="two"><div class="text"><h3>Switch, add, remove</h3>
+    <p>Only people do this, from their own terminal or the layout: the agent cannot change guardrail configuration (<code>protected-guardrails</code>). Rules marked <em>fixed</em> have no switch.</p>
+    <p>A custom guardrail is a regular expression over the command (<code>--applies command</code>) or the file path (<code>--applies file</code>), with effect <code>block</code> or <code>confirm</code>. Switches and custom rules are per project and every change is logged.</p>
+    <p>Not a sandbox: the hook covers editing tools, the common shell commands and MCP connectors. Claude Code's shell sandbox and the git hooks add layers on top.</p></div><div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">guardrails</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js guardrails" aria-label="Copy: node bin/qa.js guardrails">Copy</button><p class="note"># list with on/off state and custom rules</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">guardrails</span> <span class="t">off</span> <span class="t">protected-branches</span></code></pre><p class="note"># switches a rule off: type it by hand</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">guardrails</span> <span class="t">on</span> <span class="t">protected-branches</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js guardrails on protected-branches" aria-label="Copy: node bin/qa.js guardrails on protected-branches">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">guardrails</span> <span class="t">add</span> <span class="t">no-publish</span> <span class="t">--applies</span> <span class="t">command</span> <span class="t">\</span>
+  <span class="t">--pattern</span> <span class="t">&quot;npm\\s+publish&quot;</span> <span class="t">--effect</span> <span class="t">block</span> <span class="t">--message</span> <span class="t">&quot;No</span> <span class="t">package</span> <span class="t">publishing&quot;</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js guardrails add no-publish --applies command --pattern &quot;npm\\s+publish&quot; --effect block --message &quot;No package publishing&quot;" aria-label="Copy: node bin/qa.js guardrails add no-publish --applies command --pattern &quot;npm\\s+publish&quot; --effect block --message &quot;No package publishing&quot;">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">guardrails</span> <span class="t">remove</span> <span class="t">no-publish</span></code></pre><p class="note"># switches a rule off: type it by hand</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">git-hooks</span> <span class="t">install</span> <span class="t">acme-shop</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js git-hooks install acme-shop" aria-label="Copy: node bin/qa.js git-hooks install acme-shop">Copy</button><p class="note"># same rules at commit and push</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">sandbox</span> <span class="t">enable</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js sandbox enable" aria-label="Copy: node bin/qa.js sandbox enable">Copy</button><p class="note"># Claude Code&#x27;s shell sandbox on top</p></div></div></div>
+</section>
+
+<section class="block" id="roles">
+  <h2>Roles &amp; skills</h2>
+  <p class="sub">11 personas in 6 areas. 6 are primary roles that open a session; the rest are subagents the orchestrator delegates to. Only the QA personas touch <code>repos/</code>, and only through the ticket flow.</p>
+  <div class="area">
+  <div class="area-head"><h3>QA</h3><p>Day-to-day ticket work: investigate, analyze, design, automate and integrate.</p></div>
+  <div class="roles"><article class="role" style="--rol: #0a84e8">
+  <h4><i class="sw" style="--sw:#0a84e8"></i>Orchestrator <span class="kind">primary</span></h4>
+  <p class="prop">Coordinates a ticket&#x27;s work across the roles and stops at every decision point.</p>
+  <dl>
+    <dt>Use when</dt><dd>A ticket or a failure starts and has to be taken end to end.</dd>
+    <dt>Delivers</dt><dd>summary for the ticket · hours proposal</dd>
+    <dt>May</dt><dd>Delegates. Does not edit code.</dd>
+    <dt>Opens</dt><dd><code>claude --agent orchestrator</code></dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Load context</li><li>Investigate a ticket</li><li>Triage a failure</li><li>Design test cases</li><li>Automate a test case</li><li>Review a pipeline</li><li>Bug report</li><li>Test data</li><li>Quarantine flaky tests</li><li>Sync test cases</li><li>Configure</li><li>Runbooks</li></ul></div><div class="group"><p class="lbl">Team</p><ul class="chips"><li><i class="sw" style="--sw:#0fcad4"></i>Investigator</li><li><i class="sw" style="--sw:#5fb0f5"></i>QA Analyst</li><li><i class="sw" style="--sw:#a283e0"></i>Test Designer</li><li><i class="sw" style="--sw:#6c43b5"></i>Automation Engineer</li><li><i class="sw" style="--sw:#0a9aa2"></i>CI/CD</li></ul></div><div class="group"><p class="lbl">Presets</p><ul class="presets"><li><code>full-ticket</code> Full ticket</li><li><code>investigation-only</code> Investigation only</li><li><code>test-cases</code> Test cases</li><li><code>red-build</code> Red build</li><li><code>automate</code> Automate with an approved report</li></ul></div>
+</article><article class="role" style="--rol: #0fcad4">
+  <h4><i class="sw" style="--sw:#0fcad4"></i>Investigator <span class="kind">subagent</span></h4>
+  <p class="prop">Traces code, locators, queries and history and returns facts with file and line.</p>
+  <dl>
+    <dt>Use when</dt><dd>One or more repos have to be swept without changing anything.</dd>
+    <dt>Delivers</dt><dd>facts with sources · what remained unverified</dd>
+    <dt>May</dt><dd>Read-only.</dd>
+    <dt>Runs</dt><dd>as a subagent</dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Investigate a ticket</li><li>Triage a failure</li><li>Test data</li><li>Runbooks</li></ul></div>
+</article><article class="role" style="--rol: #5fb0f5">
+  <h4><i class="sw" style="--sw:#5fb0f5"></i>QA Analyst <span class="kind">subagent</span></h4>
+  <p class="prop">Turns the ticket and its documentation into a Structured QA Analysis with evidence.</p>
+  <dl>
+    <dt>Use when</dt><dd>Before designing test cases.</dd>
+    <dt>Delivers</dt><dd>project/testing/&lt;TICKET&gt;-analysis.md</dd>
+    <dt>May</dt><dd>Writes documents. Does not edit code.</dd>
+    <dt>Runs</dt><dd>as a subagent</dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Design test cases</li><li>Bug report</li></ul></div>
+</article><article class="role" style="--rol: #a283e0">
+  <h4><i class="sw" style="--sw:#a283e0"></i>Test Designer <span class="kind">subagent</span></h4>
+  <p class="prop">Generates the test suite with traceability matrix and coverage, and builds test plans.</p>
+  <dl>
+    <dt>Use when</dt><dd>There is a validated analysis and test cases, an RTM or a plan are needed.</dd>
+    <dt>Delivers</dt><dd>project/testing/&lt;TICKET&gt;-cases.md · project/plans/&lt;name&gt;.md</dd>
+    <dt>May</dt><dd>Writes documents. Does not edit code.</dd>
+    <dt>Runs</dt><dd>as a subagent</dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Design test cases</li><li>Test plan</li><li>Test data</li><li>Sync test cases</li></ul></div>
+</article><article class="role" style="--rol: #6c43b5">
+  <h4><i class="sw" style="--sw:#6c43b5"></i>Automation Engineer <span class="kind">subagent</span></h4>
+  <p class="prop">Implements or fixes automated web UI, mobile or API tests in the project&#x27;s repos.</p>
+  <dl>
+    <dt>Use when</dt><dd>The ticket report is approved and there are test cases to automate.</dd>
+    <dt>Delivers</dt><dd>changes on the ticket branch · run result</dd>
+    <dt>May</dt><dd>Edits code only with an approved report. Proposes the commit.</dd>
+    <dt>Runs</dt><dd>as a subagent</dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Automate a test case</li><li>Triage a failure</li><li>Test data</li><li>Quarantine flaky tests</li><li>Runbooks</li></ul></div>
+</article><article class="role" style="--rol: #0a9aa2">
+  <h4><i class="sw" style="--sw:#0a9aa2"></i>CI/CD <span class="kind">subagent</span></h4>
+  <p class="prop">Analyzes and tunes test execution in the pipeline, the reports and the device farms.</p>
+  <dl>
+    <dt>Use when</dt><dd>There is a red build, a slow or flaky suite, or a suite to integrate into the pipeline.</dd>
+    <dt>Delivers</dt><dd>diagnosis with evidence · pipeline change through a pull request</dd>
+    <dt>May</dt><dd>Edits pipelines only with an approved report. Does not trigger or cancel jobs without confirmation.</dd>
+    <dt>Runs</dt><dd>as a subagent</dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Review a pipeline</li><li>Triage a failure</li><li>Quarantine flaky tests</li><li>Runbooks</li></ul></div>
+</article></div>
+</div><div class="area">
+  <div class="area-head"><h3>Other areas</h3><p>One primary role each. They never edit project code.</p></div>
+  <div class="roles"><article class="role" style="--rol: #4b2c84">
+  <p class="area-k"><b>QA Lead</b> Deliverable review, quality status, estimation and test planning.</p><h4><i class="sw" style="--sw:#4b2c84"></i>QA Lead <span class="kind">primary</span></h4>
+  <p class="prop">Reviews deliverables, builds the quality status, estimates and plans.</p>
+  <dl>
+    <dt>Use when</dt><dd>A second look, a progress report, an estimate or a delivery plan is needed.</dd>
+    <dt>Delivers</dt><dd>review findings · quality status · estimate · test plan</dd>
+    <dt>May</dt><dd>Writes documents. Does not approve on behalf of the person.</dd>
+    <dt>Opens</dt><dd><code>claude --agent qa-lead</code></dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Load context</li><li>Quality status</li><li>Test plan</li><li>Estimate effort</li><li>Risk matrix</li><li>Bug report</li><li>Quarantine flaky tests</li><li>Runbooks</li></ul></div><div class="group"><p class="lbl">Team</p><ul class="chips"><li><i class="sw" style="--sw:#0fcad4"></i>Investigator</li><li><i class="sw" style="--sw:#5fb0f5"></i>QA Analyst</li><li><i class="sw" style="--sw:#a283e0"></i>Test Designer</li></ul></div><div class="group"><p class="lbl">Presets</p><ul class="presets"><li><code>deliverable-review</code> Deliverable review</li><li><code>delivery-plan</code> Delivery plan</li></ul></div>
+</article><article class="role" style="--rol: #7be6eb">
+  <p class="area-k"><b>Management</b> Meeting notes, progress reports, risks and estimates for leads and managers.</p><h4><i class="sw" style="--sw:#7be6eb"></i>Project Manager <span class="kind">primary</span></h4>
+  <p class="prop">Documents meetings, reports progress and prepares risks and estimates.</p>
+  <dl>
+    <dt>Use when</dt><dd>A lead or manager needs meeting notes, a report or a plan.</dd>
+    <dt>Delivers</dt><dd>project/management/</dd>
+    <dt>May</dt><dd>Writes documents. Does not send or publish.</dd>
+    <dt>Opens</dt><dd><code>claude --agent project-manager</code></dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Load context</li><li>Meeting notes</li><li>Risk matrix</li><li>Estimate effort</li><li>Quality status</li></ul></div><div class="group"><p class="lbl">Team</p><ul class="chips"><li><i class="sw" style="--sw:#0fcad4"></i>Investigator</li></ul></div><div class="group"><p class="lbl">Presets</p><ul class="presets"><li><code>notes-and-risks</code> Notes and risks</li></ul></div>
+</article><article class="role" style="--rol: #5dc39b">
+  <p class="area-k"><b>HR</b> Policies, training and team onboarding, from the organization&#x27;s knowledge base.</p><h4><i class="sw" style="--sw:#5dc39b"></i>Human Resources <span class="kind">primary</span></h4>
+  <p class="prop">Answers questions about policies, training and onboarding from the organization&#x27;s official documentation.</p>
+  <dl>
+    <dt>Use when</dt><dd>Someone asks where something is, how an internal process works or what they need to get started.</dd>
+    <dt>Delivers</dt><dd>answer with document and link · onboarding checklist</dd>
+    <dt>May</dt><dd>Read-only. Does not handle personal data.</dd>
+    <dt>Opens</dt><dd><code>claude --agent hr</code></dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Load context</li><li>Search the knowledge base</li><li>Onboarding</li></ul></div><div class="group"><p class="lbl">Presets</p><ul class="presets"><li><code>onboarding</code> Onboarding</li></ul></div>
+</article><article class="role" style="--rol: #e8b44a">
+  <p class="area-k"><b>Admin</b> Hours and internal paperwork.</p><h4><i class="sw" style="--sw:#e8b44a"></i>Admin <span class="kind">primary</span></h4>
+  <p class="prop">Reviews, proposes and logs hours, and finds the instructions for internal paperwork.</p>
+  <dl>
+    <dt>Use when</dt><dd>The hours of a period have to be completed or checked, or an internal procedure has to be sorted out.</dd>
+    <dt>Delivers</dt><dd>hours proposal · hours logged and verified</dd>
+    <dt>May</dt><dd>Every write asks for confirmation.</dd>
+    <dt>Opens</dt><dd><code>claude --agent admin</code></dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Load context</li><li>Log hours</li><li>Search the knowledge base</li></ul></div><div class="group"><p class="lbl">Presets</p><ul class="presets"><li><code>month-end</code> Month end</li></ul></div>
+</article><article class="role" style="--rol: #d4d4cc">
+  <p class="area-k"><b>Architecture</b> Managing the harness itself: catalog, guardrails, memory and sync with the harness upstream repository.</p><h4><i class="sw" style="--sw:#d4d4cc"></i>Architect <span class="kind">primary</span></h4>
+  <p class="prop">Manages the harness: keeps the catalog consistent, proposes guardrails, tidies the memory and publishes improvements through a pull request.</p>
+  <dl>
+    <dt>Use when</dt><dd>The request is about the harness, not a ticket: a new role or skill, a guardrail, the memory or a sync.</dd>
+    <dt>Delivers</dt><dd>harness change with its test · sync plan and pull request</dd>
+    <dt>May</dt><dd>Edits the harness. Does not change guardrails or publish without confirmation.</dd>
+    <dt>Opens</dt><dd><code>claude --agent architect</code></dd>
+  </dl>
+  <div class="group"><p class="lbl">Skills</p><ul class="chips"><li>Load context</li><li>Manage the harness</li><li>Runbooks</li></ul></div><div class="group"><p class="lbl">Team</p><ul class="chips"><li><i class="sw" style="--sw:#0fcad4"></i>Investigator</li></ul></div><div class="group"><p class="lbl">Presets</p><ul class="presets"><li><code>new-persona</code> New persona</li><li><code>publish-improvements</code> Publish improvements</li></ul></div>
+</article></div>
+</div>
+  <h3>21 skills</h3>
+  <p class="sub" style="margin-top:-.8rem">You don't name the skill: ask naturally and the persona picks it. <code>node bin/qa.js skills &lt;words&gt;</code> searches them.</p>
+  <ul class="skills"><li><div class="sk"><strong>Load context</strong><code>load-context</code></div><p>Loads project, reports, guardrails and memory before starting.</p><p class="ask">&ldquo;Load the context before starting&rdquo;</p></li><li><div class="sk"><strong>Investigate a ticket</strong><code>investigate-ticket</code></div><p>Report with evidence before touching code.</p><p class="ask">&ldquo;Investigate DEMO-101&rdquo;</p></li><li><div class="sk"><strong>Triage a failure</strong><code>triage-failure</code></div><p>Category and cause of a failing test or run.</p><p class="ask">&ldquo;Why did regression build 120 fail?&rdquo;</p></li><li><div class="sk"><strong>Design test cases</strong><code>design-test-cases</code></div><p>Structured analysis, test suite, RTM and coverage.</p><p class="ask">&ldquo;Build the test cases for DEMO-101&rdquo;</p></li><li><div class="sk"><strong>Test plan</strong><code>test-plan</code></div><p>Risk-based scope, strategy and measurable criteria.</p><p class="ask">&ldquo;Prepare the test plan for the December release&rdquo;</p></li><li><div class="sk"><strong>Automate a test case</strong><code>automate-test-case</code></div><p>Implementation on the ticket branch, with a run.</p><p class="ask">&ldquo;Automate the approved test cases of DEMO-101&rdquo;</p></li><li><div class="sk"><strong>Review a pipeline</strong><code>review-pipeline</code></div><p>Build diagnosis and CI/CD adjustments.</p><p class="ask">&ldquo;Find out why the nightly suite takes twice as long&rdquo;</p></li><li><div class="sk"><strong>Bug report</strong><code>bug-report</code></div><p>Defect with evidence, steps, expected and actual result, and classification.</p><p class="ask">&ldquo;Report the defect found while testing DEMO-101&rdquo;</p></li><li><div class="sk"><strong>Test data</strong><code>test-data</code></div><p>Which data each test case needs and how to get it read-only.</p><p class="ask">&ldquo;Get the test data for the DEMO-101 test cases&rdquo;</p></li><li><div class="sk"><strong>Quarantine flaky tests</strong><code>quarantine-flaky</code></div><p>Measures flakiness and proposes quarantine with ticket, owner and review date.</p><p class="ask">&ldquo;This test fails one run out of five: what do we do with it?&rdquo;</p></li><li><div class="sk"><strong>Runbooks</strong><code>runbook</code></div><p>Finds, follows and maintains operational procedures, checklists and incident playbooks.</p><p class="ask">&ldquo;Find the runbook for adding a phone to the device farm and follow it step by step&rdquo;</p></li><li><div class="sk"><strong>Sync test cases</strong><code>sync-test-cases</code></div><p>Pushes the test suite to the project&#x27;s test management tool, without duplicates and with confirmation.</p><p class="ask">&ldquo;Load the DEMO-101 test cases into the test management tool&rdquo;</p></li><li><div class="sk"><strong>Quality status</strong><code>quality-status</code></div><p>QA progress report with the source of every number.</p><p class="ask">&ldquo;Build the quality status for the last two weeks&rdquo;</p></li><li><div class="sk"><strong>Estimate effort</strong><code>estimate-effort</code></div><p>Atomic tasks and assumptions of a QA estimate.</p><p class="ask">&ldquo;Estimate the testing for the payments module&rdquo;</p></li><li><div class="sk"><strong>Risk matrix</strong><code>risk-matrix</code></div><p>Risks, rating and treatment actions.</p><p class="ask">&ldquo;Update the project&#x27;s risk matrix&rdquo;</p></li><li><div class="sk"><strong>Meeting notes</strong><code>meeting-notes</code></div><p>Agreements and action items from a transcript.</p><p class="ask">&ldquo;Write the meeting notes for this transcript&rdquo;</p></li><li><div class="sk"><strong>Search the knowledge base</strong><code>search-knowledge-base</code></div><p>The organization&#x27;s internal documentation, through the configured connector.</p><p class="ask">&ldquo;Where is our testing procedure documented?&rdquo;</p></li><li><div class="sk"><strong>Onboarding</strong><code>onboarding</code></div><p>Verifiable checklist for someone joining the team.</p><p class="ask">&ldquo;Prepare the onboarding for someone new on the team&rdquo;</p></li><li><div class="sk"><strong>Log hours</strong><code>log-hours</code></div><p>Reviews, proposes and logs hours with confirmation.</p><p class="ask">&ldquo;Review my November hours and propose what is missing&rdquo;</p></li><li><div class="sk"><strong>Configure</strong><code>configure-project</code></div><p>Global and per-project setup, and connectors.</p><p class="ask">&ldquo;Set up the harness for a new project&rdquo;</p></li><li><div class="sk"><strong>Manage the harness</strong><code>manage-harness</code></div><p>New roles and skills, new guardrails and publishing improvements.</p><p class="ask">&ldquo;Add a new skill to the harness&rdquo;</p></li></ul>
+  <div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">catalog</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js catalog" aria-label="Copy: node bin/qa.js catalog">Copy</button><p class="note"># areas, personas, skills</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">catalog</span> <span class="t">orchestrator</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js catalog orchestrator" aria-label="Copy: node bin/qa.js catalog orchestrator">Copy</button><p class="note"># one persona&#x27;s card</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">preset</span> <span class="t">orchestrator</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js preset orchestrator" aria-label="Copy: node bin/qa.js preset orchestrator">Copy</button><p class="note"># the persona&#x27;s presets</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">persona</span> <span class="t">orchestrator</span> <span class="t">--name</span> <span class="t">&quot;Lead</span> <span class="t">QA&quot;</span> <span class="t">--color</span> <span class="t">&quot;#0a84e8&quot;</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js persona orchestrator --name &quot;Lead QA&quot; --color &quot;#0a84e8&quot;" aria-label="Copy: node bin/qa.js persona orchestrator --name &quot;Lead QA&quot; --color &quot;#0a84e8&quot;">Copy</button></div></div>
+</section>
+
+<section class="block" id="approvals">
+  <h2>Approvals &amp; audit log</h2>
+  <div class="two"><div class="text"><h3>Approval is bound to the content</h3>
+    <p><code>approve</code> computes the sha256 of the report (without its <code>Status:</code> line), stores it in <code>investigations/.approvals.json</code> with the ticket, the person and the local time, and sets <code>Status: ready</code>.</p>
+    <ul>
+      <li>Writing <code>Status: ready</code> by hand is not enough: the hook requires the record.</li>
+      <li>If the report changes afterwards, the hook blocks: <em>the report changed after approval; review the changes and approve again</em>.</li>
+      <li><code>approve</code> and <code>unapprove</code> refuse to run inside an agent session.</li>
+    </ul></div><div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">status</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js status" aria-label="Copy: node bin/qa.js status">Copy</button><p class="note"># draft, approved, or modified after approval</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">approve</span> <span class="t">DEMO-101</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js approve DEMO-101" aria-label="Copy: node bin/qa.js approve DEMO-101">Copy</button><p class="note"># the person, in their own terminal</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">unapprove</span> <span class="t">DEMO-101</span></code></pre><p class="note"># back to draft; withdraws an approval: type it by hand</p></div></div></div>
+  <div class="two"><div class="text"><h3>A hash-chained audit log</h3>
+    <p>Every block, confirmation request, approval and guardrail change is one JSON line in <code>project/audit-log.jsonl</code>: local time, type, rule id, tool, ticket and a short detail. It never stores commands, file contents or values.</p>
+    <p>Each line carries the hash of the previous one, so <code>log verify</code> detects an edited, inserted, moved or deleted line. Metrics count blocks by rule, day, tool and ticket, approvals, re-approvals and reports modified after approval.</p></div><div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">log</span> <span class="t">--since</span> <span class="t">2026-11-01</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js log --since 2026-11-01" aria-label="Copy: node bin/qa.js log --since 2026-11-01">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">log</span> <span class="t">verify</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js log verify" aria-label="Copy: node bin/qa.js log verify">Copy</button><p class="note"># check the hash chain</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">metrics</span> <span class="t">--since</span> <span class="t">2026-11-01</span> <span class="t">--json</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js metrics --since 2026-11-01 --json" aria-label="Copy: node bin/qa.js metrics --since 2026-11-01 --json">Copy</button></div></div></div>
+</section>
+
+<section class="block" id="memory">
+  <h2>Memory &amp; runbooks</h2>
+  <p class="sub">Work memory is plain Markdown in the workspace, not a tool's private memory: what stays only in a chat is lost when you change session, machine or tool.</p>
+  <div class="table"><table>
+    <thead><tr><th>Scope</th><th>Folder</th><th>Versioned</th><th>For</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>org</code></th><td><code>knowledge/</code></td><td>yes</td><td>Tool gotchas and generic runbooks, valid for any project</td></tr>
+      <tr><th scope="row"><code>project</code></th><td><code>project/memory/</code></td><td>no</td><td>Facts about this project</td></tr>
+      <tr><th scope="row"><code>personal</code></th><td><code>$QA_HARNESS_HOME/memory/</code></td><td>no</td><td>The person's own notes</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two"><div class="text"><p>Each scope has an <code>INDEX.md</code> to read first, and every entry has a type, date, ticket and source.</p>
+    <p>Runbooks, checklists and playbooks are Markdown procedures with a source and a last-verified date. Before an operational procedure (bringing up an environment, unblocking a pipeline, an incident) the agent searches for one and follows it step by step with the <code>runbook</code> skill, stopping where a person decides.</p></div><div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">memory</span> <span class="t">search</span> <span class="t">lockout</span> <span class="t">attempts</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js memory search lockout attempts" aria-label="Copy: node bin/qa.js memory search lockout attempts">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">memory</span> <span class="t">add</span> <span class="t">--scope</span> <span class="t">project</span> <span class="t">--type</span> <span class="t">finding</span> <span class="t">\</span>
+  <span class="t">--title</span> <span class="t">&quot;Lockout</span> <span class="t">counter</span> <span class="t">is</span> <span class="t">per</span> <span class="t">device&quot;</span> <span class="t">--source</span> <span class="t">&quot;src/auth.js:9&quot;</span> <span class="t">\</span>
+  <span class="t">--text</span> <span class="t">&quot;failedAttempts</span> <span class="t">is</span> <span class="t">stored</span> <span class="t">on</span> <span class="t">the</span> <span class="t">account</span> <span class="t">object&quot;</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js memory add --scope project --type finding --title &quot;Lockout counter is per device&quot; --source &quot;src/auth.js:9&quot; --text &quot;failedAttempts is stored on the account object&quot;" aria-label="Copy: node bin/qa.js memory add --scope project --type finding --title &quot;Lockout counter is per device&quot; --source &quot;src/auth.js:9&quot; --text &quot;failedAttempts is stored on the account object&quot;">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">runbook</span> <span class="t">search</span> <span class="t">flaky</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js runbook search flaky" aria-label="Copy: node bin/qa.js runbook search flaky">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">runbook</span> <span class="t">show</span> <span class="t">triage-broken-pipeline</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js runbook show triage-broken-pipeline" aria-label="Copy: node bin/qa.js runbook show triage-broken-pipeline">Copy</button></div></div></div>
+</section>
+
+<section class="block" id="layouts">
+  <h2>Layouts: Herdr, tmux, Windows Terminal</h2>
+  <p class="sub">Three equivalent ways to work, all reading the same catalog. Approve, unapprove, sync and guardrail switches in the Herdr layout are triggered only by a click, never by a mod command an agent could fire.</p>
+  <div class="cards">
+    <div class="card"><h3>Herdr</h3><p>A branded desktop layout: role selector, skills search, ticket map, approval inbox, guardrails and a quality dashboard. Installed into its own Herdr home, so your everyday setup is untouched.</p></div>
+    <div class="card"><h3>tmux</h3><p><code>bin/terminal.sh</code> starts its own tmux server with one window per primary role and a branded status line.</p></div>
+    <div class="card"><h3>Windows Terminal</h3><p><code>windows/open-native.cmd</code> or the Desktop shortcut <code>QA Harness (terminal).cmd</code> opens one tab per primary role.</p></div>
+  </div>
+  <div class="cmd"><div class="cl"><pre><code><span class="t">herdr/install.sh</span> <span class="t">&lt;herdr-home&gt;</span></code></pre><button type="button" class="copy" data-copy="herdr/install.sh &lt;herdr-home&gt;" aria-label="Copy: herdr/install.sh &lt;herdr-home&gt;">Copy</button><p class="note"># Linux, WSL</p></div><div class="cl"><pre><code><span class="t">herdr\install.ps1</span> <span class="t">&lt;herdr-home&gt;</span></code></pre><button type="button" class="copy" data-copy="herdr\install.ps1 &lt;herdr-home&gt;" aria-label="Copy: herdr\install.ps1 &lt;herdr-home&gt;">Copy</button><p class="note"># Windows</p></div><div class="cl"><pre><code><span class="t">bin/terminal.sh</span></code></pre><button type="button" class="copy" data-copy="bin/terminal.sh" aria-label="Copy: bin/terminal.sh">Copy</button><p class="note"># tmux layout</p></div><div class="cl"><pre><code><span class="t">bin/terminal.sh</span> <span class="t">close</span></code></pre><p class="note"># closes the layout: type it by hand</p></div></div>
+  <div class="gallery"><figure class="shot">
+  <button type="button" class="zoom" data-title="Herdr layout" aria-haspopup="dialog" aria-label="Enlarge: Herdr layout"><img src="img/herdr-layout.png" alt="QA Harness in Herdr: role selector, skills menu, terminals and persona card" width="1600" height="1000" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Herdr layout.</strong> Role selector, skills search, terminals and the persona card, all read from <code>catalog.json</code>.</figcaption>
+</figure><figure class="shot">
+  <button type="button" class="zoom" data-title="Role selector" aria-haspopup="dialog" aria-label="Enlarge: Role selector"><img src="img/herdr-selector.png" alt="Role selector open with every primary role and its team" width="1600" height="1000" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Role selector.</strong> Each primary role with its team of subagents.</figcaption>
+</figure><figure class="shot">
+  <button type="button" class="zoom" data-title="Ticket map" aria-haspopup="dialog" aria-label="Enlarge: Ticket map"><img src="img/herdr-map.png" alt="Ticket map with gates highlighted" width="1600" height="1000" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Ticket map.</strong> Where each ticket is and which gate it waits on.</figcaption>
+</figure><figure class="shot">
+  <button type="button" class="zoom" data-title="Approval inbox" aria-haspopup="dialog" aria-label="Enlarge: Approval inbox"><img src="img/herdr-inbox.png" alt="Approval inbox with a report waiting for a decision" width="1600" height="1000" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Approval inbox.</strong> Read, approve or unapprove in two steps, plus the latest audit log entries.</figcaption>
+</figure><figure class="shot">
+  <button type="button" class="zoom" data-title="Guardrails" aria-haspopup="dialog" aria-label="Enlarge: Guardrails"><img src="img/herdr-guardrails.png" alt="Guardrails view with switches and a form to add rules" width="1600" height="1000" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Guardrails.</strong> One switch per rule, your own rules, and fixed ones without a switch.</figcaption>
+</figure><figure class="shot">
+  <button type="button" class="zoom" data-title="Dashboard" aria-haspopup="dialog" aria-label="Enlarge: Dashboard"><img src="img/herdr-dashboard.png" alt="Quality dashboard with reports, approvals and blocks by rule" width="1600" height="1000" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>Dashboard.</strong> Reports by state, blocks by rule and day, and the audit log integrity check.</figcaption>
+</figure><figure class="shot">
+  <button type="button" class="zoom" data-title="A blocked edit" aria-haspopup="dialog" aria-label="Enlarge: A blocked edit"><img src="img/terminal-guardrails.png" alt="A blocked edit in the terminal with the hook&#x27;s explanation" width="1280" height="720" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>A blocked edit.</strong> The hook explains which rule blocked and why.</figcaption>
+</figure><figure class="shot">
+  <button type="button" class="zoom" data-title="tmux layout" aria-haspopup="dialog" aria-label="Enlarge: tmux layout"><img src="img/tmux.png" alt="tmux layout with one window per primary role" width="1280" height="720" loading="lazy"><span class="lens" aria-hidden="true">Enlarge</span></button>
+  <figcaption><strong>tmux layout.</strong> Its own tmux server and a branded status line.</figcaption>
+</figure></div>
+</section>
+
+<section class="block" id="try">
+  <h2>Try it</h2>
+  <p class="sub">Requirements: Claude Code, Git and Node.js 18+. No npm dependencies.</p>
+  <div class="two"><div class="text"><h3>Demo instance, no real data</h3>
+    <ol class="steps">
+      <li><p>Create the demo instance</p><div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">demo</span> <span class="t">~/qa-harness-demo</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js demo ~/qa-harness-demo" aria-label="Copy: node bin/qa.js demo ~/qa-harness-demo">Copy</button></div></div>
+        <p>An isolated copy with its own global config and the fictional <b>Acme Shop</b> project on branch <code>DEMO-101-account-lockout</code>, plus a draft report for <b>DEMO-101 &mdash; Lock the account after 3 failed sign-in attempts</b>. No real data.</p></li>
+      <li><p>Ask for the investigation, then approve it yourself</p><div class="cmd"><div class="cl"><pre><code><span class="t">claude</span> <span class="t">--agent</span> <span class="t">orchestrator</span></code></pre><button type="button" class="copy" data-copy="claude --agent orchestrator" aria-label="Copy: claude --agent orchestrator">Copy</button><p class="note"># then: &quot;investigate DEMO-101&quot;</p></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">approve</span> <span class="t">DEMO-101</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js approve DEMO-101" aria-label="Copy: node bin/qa.js approve DEMO-101">Copy</button></div></div></li>
+    </ol></div><div class="text"><h3>A real project</h3><ol class="steps">
+      <li><p>Install on Linux, macOS or WSL</p><div class="cmd"><div class="cl"><pre><code><span class="t">git</span> <span class="t">clone</span> <span class="t">https://github.com/GastonAGenaud/qa-harness.git</span> <span class="t">qa-acme</span></code></pre><button type="button" class="copy" data-copy="git clone https://github.com/GastonAGenaud/qa-harness.git qa-acme" aria-label="Copy: git clone https://github.com/GastonAGenaud/qa-harness.git qa-acme">Copy</button></div><div class="cl"><pre><code><span class="t">cd</span> <span class="t">qa-acme</span></code></pre><button type="button" class="copy" data-copy="cd qa-acme" aria-label="Copy: cd qa-acme">Copy</button></div><div class="cl"><pre><code><span class="t">bin/install.sh</span></code></pre><button type="button" class="copy" data-copy="bin/install.sh" aria-label="Copy: bin/install.sh">Copy</button><p class="note"># checks, init, Herdr layout, doctor</p></div><div class="cl"><pre><code><span class="t">cd</span> <span class="t">repos</span> <span class="t">&amp;&amp;</span> <span class="t">git</span> <span class="t">clone</span> <span class="t">&lt;your-project-repo&gt;</span> <span class="t">&amp;&amp;</span> <span class="t">cd</span> <span class="t">..</span></code></pre><button type="button" class="copy" data-copy="cd repos &amp;&amp; git clone &lt;your-project-repo&gt; &amp;&amp; cd .." aria-label="Copy: cd repos &amp;&amp; git clone &lt;your-project-repo&gt; &amp;&amp; cd ..">Copy</button></div></div></li>
+      <li><p>Windows with the native Herdr app</p><div class="cmd"><div class="cl"><pre><code><span class="t">powershell</span> <span class="t">-c</span> <span class="t">&quot;irm</span> <span class="t">https://releases.herdr.dev/app/install.ps1</span> <span class="t">|</span> <span class="t">iex&quot;</span></code></pre><button type="button" class="copy" data-copy="powershell -c &quot;irm https://releases.herdr.dev/app/install.ps1 | iex&quot;" aria-label="Copy: powershell -c &quot;irm https://releases.herdr.dev/app/install.ps1 | iex&quot;">Copy</button></div><div class="cl"><pre><code><span class="t">windows\install.cmd</span></code></pre><button type="button" class="copy" data-copy="windows\install.cmd" aria-label="Copy: windows\install.cmd">Copy</button></div></div></li>
+      <li><p>Configure with flags instead of the wizard</p><div class="cmd"><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">init</span> <span class="t">global</span> <span class="t">--name</span> <span class="t">&quot;Jane</span> <span class="t">Doe&quot;</span> <span class="t">--email</span> <span class="t">jane@example.com</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js init global --name &quot;Jane Doe&quot; --email jane@example.com" aria-label="Copy: node bin/qa.js init global --name &quot;Jane Doe&quot; --email jane@example.com">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">init</span> <span class="t">project</span> <span class="t">&quot;Acme</span> <span class="t">Shop&quot;</span> <span class="t">--tracker</span> <span class="t">jira</span> <span class="t">\</span>
+  <span class="t">--site</span> <span class="t">https://example.atlassian.net</span> <span class="t">--prefix</span> <span class="t">DEMO</span> <span class="t">--protected</span> <span class="t">main,develop</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js init project &quot;Acme Shop&quot; --tracker jira --site https://example.atlassian.net --prefix DEMO --protected main,develop" aria-label="Copy: node bin/qa.js init project &quot;Acme Shop&quot; --tracker jira --site https://example.atlassian.net --prefix DEMO --protected main,develop">Copy</button></div><div class="cl"><pre><code><span class="t">node</span> <span class="t">bin/qa.js</span> <span class="t">doctor</span></code></pre><button type="button" class="copy" data-copy="node bin/qa.js doctor" aria-label="Copy: node bin/qa.js doctor">Copy</button></div></div></li>
+    </ol></div></div>
+</section>
+
+<section class="block" id="videos">
+  <h2>Videos</h2>
+  <p class="sub">Short recordings of the demo instance with the fictional Acme Shop project.</p>
+  <div class="videos"><figure class="demo">
+  <div class="vid" style="aspect-ratio: 1280 / 720">
+    <video controls preload="none" playsinline poster="demos/01-start.jpg" src="demos/01-start.mp4" width="1280" height="720" aria-label="Getting started"></video>
+    <button type="button" class="play" hidden aria-label="Play: Getting started"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg></button>
+  </div>
+  <figcaption><strong>Getting started.</strong> <span class="dur">0:32</span> Install, initialize the person and the project, and check everything with doctor.</figcaption>
+</figure><figure class="demo">
+  <div class="vid" style="aspect-ratio: 1280 / 720">
+    <video controls preload="none" playsinline poster="demos/02-roles.jpg" src="demos/02-roles.mp4" width="1280" height="720" aria-label="Roles and skills"></video>
+    <button type="button" class="play" hidden aria-label="Play: Roles and skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg></button>
+  </div>
+  <figcaption><strong>Roles and skills.</strong> <span class="dur">0:25</span> The catalog in the terminal: areas, personas, the skills search and the ticket map.</figcaption>
+</figure><figure class="demo">
+  <div class="vid" style="aspect-ratio: 1280 / 720">
+    <video controls preload="none" playsinline poster="demos/03-guardrails.jpg" src="demos/03-guardrails.mp4" width="1280" height="720" aria-label="Guardrails"></video>
+    <button type="button" class="play" hidden aria-label="Play: Guardrails"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg></button>
+  </div>
+  <figcaption><strong>Guardrails.</strong> <span class="dur">0:34</span> With the report still a draft, Claude is asked to edit the repo: the hook blocks it and git status stays clean. Then the hook&#x27;s test cases run.</figcaption>
+</figure><figure class="demo">
+  <div class="vid" style="aspect-ratio: 1280 / 720">
+    <video controls preload="none" playsinline poster="demos/04-test-cases.jpg" src="demos/04-test-cases.mp4" width="1280" height="720" aria-label="Test cases"></video>
+    <button type="button" class="play" hidden aria-label="Play: Test cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg></button>
+  </div>
+  <figcaption><strong>Test cases.</strong> <span class="dur">0:27</span> Analysis and test suite for DEMO-101 pass the validator; then a broken trace and inflated coverage are caught.</figcaption>
+</figure><figure class="demo">
+  <div class="vid" style="aspect-ratio: 1280 / 720">
+    <video controls preload="none" playsinline poster="demos/06-terminal.jpg" src="demos/06-terminal.mp4" width="1280" height="720" aria-label="Terminal layout"></video>
+    <button type="button" class="play" hidden aria-label="Play: Terminal layout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg></button>
+  </div>
+  <figcaption><strong>Terminal layout.</strong> <span class="dur">0:19</span> The tmux layout with one window per primary role, on its own server.</figcaption>
+</figure><figure class="demo">
+  <div class="vid" style="aspect-ratio: 1280 / 720">
+    <video controls preload="none" playsinline poster="demos/07-open.jpg" src="demos/07-open.mp4" width="1280" height="720" aria-label="Guardrails, memory and sync"></video>
+    <button type="button" class="play" hidden aria-label="Play: Guardrails, memory and sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg></button>
+  </div>
+  <figcaption><strong>Guardrails, memory and sync.</strong> <span class="dur">0:46</span> A guardrail switched off and a custom one added, a memory entry with its source, and sync with no remote yet.</figcaption>
+</figure><figure class="demo">
+  <div class="vid" style="aspect-ratio: 1280 / 720">
+    <video controls preload="none" playsinline poster="demos/11-map.jpg" src="demos/11-map.mp4" width="1280" height="720" aria-label="Ticket map"></video>
+    <button type="button" class="play" hidden aria-label="Play: Ticket map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg></button>
+  </div>
+  <figcaption><strong>Ticket map.</strong> <span class="dur">0:41</span> The ten steps of the catalog map and its three human gates.</figcaption>
+</figure></div>
+</section>
+
+<section class="block" id="status">
+  <h2>Status &amp; limits</h2>
+  <div class="status">
+    <div class="yes"><h3>What it does today</h3><ul>
+      <li>Blocks code edits until a person approves the investigation report, and again if it changes.</li>
+      <li>Enforces 11 guardrails in Claude Code, with per-project switches and custom rules.</li>
+      <li>Validates analyses and test suites at the end of every turn.</li>
+      <li>Keeps a hash-chained audit log, metrics, memory in three scopes and runbooks.</li>
+      <li>Runs on Linux, macOS, WSL and native Windows, with three layouts.</li>
+    </ul></div>
+    <div class="no"><h3>What it is not</h3><ul>
+      <li><b>Not a sandbox.</b> The hook covers editing tools, the common shell commands and MCP connectors; a shell command outside its patterns can still write files.</li>
+      <li><b>Automatic guardrails only in Claude Code.</b> Other tools follow the rules in <code>AGENTS.md</code>, and git hooks enforce the main ones at commit and push.</li>
+      <li><b>Other agent tools are untested.</b> Codex, Cursor and Gemini CLI read <code>AGENTS.md</code>, but the hooks and personas were not tried there.</li>
+      <li><code>log verify</code> cannot detect the last lines being dropped or a full rewrite; keep the last hash somewhere else if you need that.</li>
+    </ul></div>
+  </div>
+  <div class="roadmap"><div class="done"><h3>Done</h3><ul><li><strong>Report first.</strong> No code edits in <code>repos/</code> without an investigation report approved by the person; the approval stores the content hash, who and when, and expires if the report changes.</li><li><strong>Guardrails.</strong> <code>PreToolUse</code> hook with base rules (protected branches, tests stay active, read-only data, clean commits, confirmed external writes, protected audit log, secrets and guardrails), per-project custom rules and on/off from the CLI.</li><li><strong>Git hooks.</strong> The same rules on commit and push for tools that have no hook support.</li><li><strong>Audit log.</strong> Every block, confirmation, approval and guardrail change in a hash-chained <code>project/audit-log.jsonl</code>, with <code>log verify</code> and <code>metrics</code>.</li><li><strong>Catalog.</strong> Areas, personas, skills, presets and the orchestration map in <code>catalog.json</code>, checked by <code>doctor</code>.</li><li><strong>Structured QA formats.</strong> Analysis and test suite formats with a validator that runs at the end of every turn.</li><li><strong>Memory.</strong> Three Markdown scopes (org, project, personal) with indexes and <code>memory search|add</code>.</li><li><strong>Runbooks.</strong> Org and project runbooks, checklists and playbooks with <code>runbook list|show|search</code>.</li><li><strong>Configuration.</strong> Global and per-project config, interactive wizard, MCP connectors, timesheet providers (Jira, Redmine) and a configurable knowledge base connector.</li><li><strong>Desktop layout.</strong> Herdr layout and mod with role terminals, approval inbox and quality dashboard, on Linux, WSL and native Windows.</li><li><strong>Sync.</strong> Harness improvements go back to the upstream repository through a pull request confirmed by the person.</li><li><strong>Demo.</strong> A fictitious project to try the whole flow without real data.</li></ul></div><div class="todo"><h3>Pending</h3><ul><li><strong>Plugin distribution.</strong> Package roles, skills, hooks and CLI as a Claude Code plugin, separating the harness code from the project workspace.</li><li><strong>Other agent tools.</strong> Codex, Cursor and Gemini CLI read <code>AGENTS.md</code>, but the hooks and personas are untested there (see <code>docs/other-tools-and-licenses.md</code>).</li><li><strong>Shell sandbox.</strong> The <code>sandbox enable</code> option is untested end to end with bubblewrap on Linux and WSL2.</li></ul></div></div>
+</section>
+
+<section class="block" id="faq">
+  <h2>FAQ</h2>
+  <div class="faq">
+    <details open><summary>Does it replace the QA person?</summary><p>No. The agent investigates, drafts and proposes; the person approves each report, decides every external write and owns the quality.</p></details>
+    <details open><summary>How is it different from using Claude Code alone?</summary><p>The agent is the same. The harness adds roles with skills, rules that run before every action, recorded approvals, file-based memory and layouts to work with all of it.</p></details>
+    <details open><summary>Can the agent approve its own report?</summary><p>No. The <code>human-approval</code> guardrail blocks writing <code>Status: ready</code>, running <code>approve</code> and touching the approvals record, and <code>approve</code> itself refuses to run inside an agent session.</p></details>
+    <details open><summary>I edited the report after approving it. Now everything is blocked.</summary><p>That is intended. Review the change and run <code>node bin/qa.js approve &lt;TICKET&gt;</code> again.</p></details>
+    <details open><summary>The hook doesn't find my report.</summary><p>The branch name must contain the ticket key, for example <code>DEMO-101-account-lockout</code>.</p></details>
+    <details open><summary>Where is my project data?</summary><p>In <code>project/</code>, <code>investigations/</code> and <code>repos/</code> of your clone. They are in <code>.gitignore</code> and <code>sync</code> refuses to publish them.</p></details>
+    <details open><summary>Can I use it in several projects?</summary><p>Yes: one clone per project. Your global config (person, preferences, personal presets) is shared across them.</p></details>
+    <details open><summary>How do harness improvements go back upstream?</summary><p><code>node bin/qa.js sync --confirm</code> creates a branch, pushes it and opens a pull request to the upstream harness repository. Project files never go.</p></details>
+    <details open><summary>How do I run the tests?</summary><p><code>for t in tests/*.test.js; do node $t; done</code>. No dependencies.</p></details>
+  </div>
+</section>
+
+<section class="block" id="license">
+  <h2>License</h2>
+  <div class="text">
+    <p><a href="https://github.com/GastonAGenaud/qa-harness/blob/main/LICENSE">MIT</a> &copy; Gaston Genaud. <a href="https://herdr.dev">Herdr</a> is Apache-2.0 and is not bundled: the layout and mod contain no Herdr code. Manrope is under the SIL Open Font License 1.1. The Virginia name and logo are not covered by the MIT license.</p>
+    <p>Source, issues and the full <a href="https://github.com/GastonAGenaud/qa-harness/blob/main/docs/user-manual.md">user manual</a>: <a href="https://github.com/GastonAGenaud/qa-harness">github.com/GastonAGenaud/qa-harness</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span class="who"><img src="img/logo-mark-128.png" alt="" width="32" height="32"><span>QA Harness &middot; MIT &middot; <a href="https://github.com/GastonAGenaud/qa-harness">github.com/GastonAGenaud/qa-harness</a></span></span>
+  <span>Generated from <code>catalog.json</code></span>
+</div></footer>
+
+<dialog class="viewer" id="viewer" aria-label="Enlarged image">
+  <div class="viewer-top"><p></p><button type="button">Close</button></div>
+  <div class="viewer-img" tabindex="0"><img src="" alt=""></div>
+</dialog>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+<script>
+(function () {
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Copy: one command per button. Without clipboard access, the text is selected instead.
+  var live = document.getElementById('live');
+  document.querySelectorAll('.copy').forEach(function (b) {
+    var timer;
+    b.addEventListener('click', function () {
+      var code = b.parentElement.querySelector('code');
+      var done = function (label, cls, said) {
+        b.textContent = label; b.classList.add(cls); live.textContent = said;
+        clearTimeout(timer);
+        timer = setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('ok', 'sel'); live.textContent = ''; }, 1800);
+      };
+      var select = function () {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        done('Selected', 'sel', 'Command selected. Copy it with the keyboard.');
+      };
+      try { navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { done('Copied', 'ok', 'Command copied'); }, select); }
+      catch (err) { select(); }
+    });
+  });
+
+  // Videos: a big button over the poster. Native controls appear once playing.
+  document.querySelectorAll('.vid').forEach(function (box) {
+    var v = box.querySelector('video'), b = box.querySelector('.play');
+    v.controls = false; b.hidden = false;
+    b.addEventListener('click', function () {
+      v.controls = true;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+      v.focus();
+    });
+    v.addEventListener('play', function () { v.controls = true; b.hidden = true; });
+    v.addEventListener('ended', function () { b.hidden = false; });
+  });
+
+  // Images: click to enlarge. The modal dialog closes with Escape, the button or a click outside.
+  var viewer = document.getElementById('viewer');
+  if (viewer && viewer.showModal) {
+    var big = viewer.querySelector('img'), title = viewer.querySelector('.viewer-top p');
+    document.querySelectorAll('.zoom').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var small = b.querySelector('img');
+        big.src = small.getAttribute('src'); big.alt = small.alt;
+        title.textContent = b.getAttribute('data-title');
+        viewer.showModal();
+      });
+    });
+    viewer.querySelector('button').addEventListener('click', function () { viewer.close(); });
+    viewer.addEventListener('click', function (ev) { if (ev.target === viewer) viewer.close(); });
+  }
+
+  // Index: mark the section under the strip and keep its link in view inside the strip.
+  var nav = document.querySelector('nav.toc');
+  var list = nav.querySelector('ul');
+  var links = [].slice.call(nav.querySelectorAll('a'));
+  var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var active = null, pending = false;
+  function mark() {
+    pending = false;
+    var edge = nav.getBoundingClientRect().bottom + 28, n = -1;
+    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= edge) n = i; });
+    if (n >= 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) n = sections.length - 1;
+    var next = n >= 0 ? links[n] : null;
+    if (next === active) return;
+    if (active) active.removeAttribute('aria-current');
+    active = next;
+    if (active) active.setAttribute('aria-current', 'true');
+    var x = active ? Math.max(0, active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2) : 0;
+    if (list.scrollTo) list.scrollTo({ left: x, behavior: still ? 'auto' : 'smooth' }); else list.scrollLeft = x;
+  }
+  function ask() { if (!pending) { pending = true; requestAnimationFrame(mark); } }
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  mark();
+})();
+</script>
+</body>
+</html>

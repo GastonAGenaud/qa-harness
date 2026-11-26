@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "areas": [
+    {
+      "id": "qa",
+      "name": "QA",
+      "description": "Day-to-day ticket work: investigate, analyze, design, automate and integrate."
+    },
+    {
+      "id": "qa-lead",
+      "name": "QA Lead",
+      "description": "Deliverable review, quality status, estimation and test planning."
+    },
+    {
+      "id": "management",
+      "name": "Management",
+      "description": "Meeting notes, progress reports, risks and estimates for leads and managers."
+    },
+    {
+      "id": "hr",
+      "name": "HR",
+      "description": "Policies, training and team onboarding, from the organization's knowledge base."
+    },
+    {
+      "id": "admin",
+      "name": "Admin",
+      "description": "Hours and internal paperwork."
+    },
+    {
+      "id": "architecture",
+      "name": "Architecture",
+      "description": "Managing the harness itself: catalog, guardrails, memory and sync with the harness upstream repository."
+    }
+  ],
+  "personas": [
+    {
+      "id": "orchestrator",
+      "name": "Orchestrator",
+      "area": "qa",
+      "type": "primary",
+      "purpose": "Coordinates a ticket's work across the roles and stops at every decision point.",
+      "useWhen": "A ticket or a failure starts and has to be taken end to end.",
+      "inputs": [
+        "ticket or build",
+        "project/PROJECT.md"
+      ],
+      "outputs": [
+        "summary for the ticket",
+        "hours proposal"
+      ],
+      "permissions": "Delegates. Does not edit code.",
+      "skills": [
+        "load-context",
+        "investigate-ticket",
+        "triage-failure",
+        "design-test-cases",
+        "automate-test-case",
+        "review-pipeline",
+        "bug-report",
+        "test-data",
+        "quarantine-flaky",
+        "sync-test-cases",
+        "configure-project",
+        "runbook"
+      ],
+      "color": "#0a84e8",
+      "subagents": [
+        "investigator",
+        "qa-analyst",
+        "test-designer",
+        "automation-engineer",
+        "ci-cd"
+      ],
+      "presets": [
+        {
+          "id": "full-ticket",
+          "name": "Full ticket",
+          "subagents": [
+            "investigator",
+            "qa-analyst",
+            "test-designer",
+            "automation-engineer",
+            "ci-cd"
+          ],
+          "prompt": "Take {ticket} end to end following the orchestration map and stop at every decision point."
+        },
+        {
+          "id": "investigation-only",
+          "name": "Investigation only",
+          "subagents": [
+            "investigator"
+          ],
+          "prompt": "Investigate {ticket} and leave the report as a draft. Do not move on to test cases or code."
+        },
+        {
+          "id": "test-cases",
+          "name": "Test cases",
+          "subagents": [
+            "qa-analyst",
+            "test-designer"
+          ],
+          "prompt": "Produce the analysis and the test suite for {ticket}, validate both and present the coverage."
+        },
+        {
+          "id": "red-build",
+          "name": "Red build",
+          "subagents": [
+            "ci-cd",
+            "investigator"
+          ],
+          "prompt": "Classify the failure of the build the person points to and leave the report with evidence. Do not touch code."
+        },
+        {
+          "id": "automate",
+          "name": "Automate with an approved report",
+          "subagents": [
+            "automation-engineer",
+            "ci-cd"
+          ],
+          "prompt": "Automate the approved test cases of {ticket} and validate the run in the pipeline."
+        }
+      ]
+    },
+    {
+      "id": "investigator",
+      "name": "Investigator",
+      "area": "qa",
+      "type": "subagent",
+      "purpose": "Traces code, locators, queries and history and returns facts with file and line.",
+      "useWhen": "One or more repos have to be swept without changing anything.",
+      "inputs": [
+        "one concrete question",
+        "repos/"
+      ],
+      "outputs": [
+        "facts with sources",
+        "what remained unverified"
+      ],
+      "permissions": "Read-only.",
+      "skills": [
+        "investigate-ticket",
+        "triage-failure",
+        "test-data",
+        "runbook"
+      ],
+      "color": "#0fcad4"
+    },
+    {
+      "id": "qa-analyst",
+      "name": "QA Analyst",
+      "area": "qa",
+      "type": "subagent",
+      "purpose": "Turns the ticket and its documentation into a Structured QA Analysis with evidence.",
+      "useWhen": "Before designing test cases.",
+      "inputs": [
+        "ticket and attachments",
+        "investigations/<TICKET>.md"
+      ],
+      "outputs": [
+        "project/testing/<TICKET>-analysis.md"
+      ],
+      "permissions": "Writes documents. Does not edit code.",
+      "skills": [
+        "design-test-cases",
+        "bug-report"
+      ],
+      "color": "#5fb0f5"
+    },
+    {
+      "id": "test-designer",
+      "name": "Test Designer",
+      "area": "qa",
+      "type": "subagent",
+      "purpose": "Generates the test suite with traceability matrix and coverage, and builds test plans.",
+      "useWhen": "There is a validated analysis and test cases, an RTM or a plan are needed.",
+      "inputs": [
+        "project/testing/<TICKET>-analysis.md"
+      ],
+      "outputs": [
+        "project/testing/<TICKET>-cases.md",
+        "project/plans/<name>.md"
+      ],
+      "permissions": "Writes documents. Does not edit code.",
+      "skills": [
+        "design-test-cases",
+        "test-plan",
+        "test-data",
+        "sync-test-cases"
+      ],
+      "color": "#a283e0"
+    },
+    {
+      "id": "automation-engineer",
+      "name": "Automation Engineer",
+      "area": "qa",
+      "type": "subagent",
+      "purpose": "Implements or fixes automated web UI, mobile or API tests in the project's repos.",
+      "useWhen": "The ticket report is approved and there are test cases to automate.",
+      "inputs": [
+        "report approved by the person",
+        "approved test cases"
+      ],
+      "outputs": [
+        "changes on the ticket branch",
+        "run result"
+      ],
+      "permissions": "Edits code only with an approved report. Proposes the commit.",
+      "skills": [
+        "automate-test-case",
+        "triage-failure",
+        "test-data",
+        "quarantine-flaky",
+        "runbook"
+      ],
+      "color": "#6c43b5"
+    },
+    {
+      "id": "ci-cd",
+      "name": "CI/CD",
+      "area": "qa",
+      "type": "subagent",
+      "purpose": "Analyzes and tunes test execution in the pipeline, the reports and the device farms.",
+      "useWhen": "There is a red build, a slow or flaky suite, or a suite to integrate into the pipeline.",
+      "inputs": [
+        "build, parameters and log"
+      ],
+      "outputs": [
+        "diagnosis with evidence",
+        "pipeline change through a pull request"
+      ],
+      "permissions": "Edits pipelines only with an approved report. Does not trigger or cancel jobs without confirmation.",
+      "skills": [
+        "review-pipeline",
+        "triage-failure",
+        "quarantine-flaky",
+        "runbook"
+      ],
+      "color": "#0a9aa2"
+    },
+    {
+      "id": "qa-lead",
+      "name": "QA Lead",
+      "area": "qa-lead",
+      "type": "primary",
+      "purpose": "Reviews deliverables, builds the quality status, estimates and plans.",
+      "useWhen": "A second look, a progress report, an estimate or a delivery plan is needed.",
+      "inputs": [
+        "investigations/",
+        "project/testing/",
+        "runs and reports"
+      ],
+      "outputs": [
+        "review findings",
+        "quality status",
+        "estimate",
+        "test plan"
+      ],
+      "permissions": "Writes documents. Does not approve on behalf of the person.",
+      "skills": [
+        "load-context",
+        "quality-status",
+        "test-plan",
+        "estimate-effort",
+        "risk-matrix",
+        "bug-report",
+        "quarantine-flaky",
+        "runbook"
+      ],
+      "color": "#4b2c84",
+      "subagents": [
+        "investigator",
+        "qa-analyst",
+        "test-designer"
+      ],
+      "presets": [
+        {
+          "id": "deliverable-review",
+          "name": "Deliverable review",
+          "subagents": [
+            "investigator"
+          ],
+          "prompt": "Review the report and the test cases of {ticket} and return findings with file and row."
+        },
+        {
+          "id": "delivery-plan",
+          "name": "Delivery plan",
+          "subagents": [
+            "qa-analyst",
+            "test-designer"
+          ],
+          "prompt": "Prepare the test plan for the delivery the person points to, ordered by risk."
+        }
+      ]
+    },
+    {
+      "id": "project-manager",
+      "name": "Project Manager",
+      "area": "management",
+      "type": "primary",
+      "purpose": "Documents meetings, reports progress and prepares risks and estimates.",
+      "useWhen": "A lead or manager needs meeting notes, a report or a plan.",
+      "inputs": [
+        "transcripts",
+        "tickets",
+        "project documents"
+      ],
+      "outputs": [
+        "project/management/"
+      ],
+      "permissions": "Writes documents. Does not send or publish.",
+      "skills": [
+        "load-context",
+        "meeting-notes",
+        "risk-matrix",
+        "estimate-effort",
+        "quality-status"
+      ],
+      "color": "#7be6eb",
+      "subagents": [
+        "investigator"
+      ],
+      "presets": [
+        {
+          "id": "notes-and-risks",
+          "name": "Notes and risks",
+          "subagents": [],
+          "prompt": "Write the meeting notes from the transcript the person provides and update the risk matrix with what was agreed."
+        }
+      ]
+    },
+    {
+      "id": "hr",
+      "name": "Human Resources",
+      "area": "hr",
+      "type": "primary",
+      "purpose": "Answers questions about policies, training and onboarding from the organization's official documentation.",
+      "useWhen": "Someone asks where something is, how an internal process works or what they need to get started.",
+      "inputs": [
+        "the question",
+        "the organization's knowledge base"
+      ],
+      "outputs": [
+        "answer with document and link",
+        "onboarding checklist"
+      ],
+      "permissions": "Read-only. Does not handle personal data.",
+      "skills": [
+        "load-context",
+        "search-knowledge-base",
+        "onboarding"
+      ],
+      "color": "#5dc39b",
+      "subagents": [],
+      "presets": [
+        {
+          "id": "onboarding",
+          "name": "Onboarding",
+          "subagents": [],
+          "prompt": "Prepare the onboarding checklist for a new person on this project."
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "name": "Admin",
+      "area": "admin",
+      "type": "primary",
+      "purpose": "Reviews, proposes and logs hours, and finds the instructions for internal paperwork.",
+      "useWhen": "The hours of a period have to be completed or checked, or an internal procedure has to be sorted out.",
+      "inputs": [
+        "period",
+        "activity in repos/ and reports"
+      ],
+      "outputs": [
+        "hours proposal",
+        "hours logged and verified"
+      ],
+      "permissions": "Every write asks for confirmation.",
+      "skills": [
+        "load-context",
+        "log-hours",
+        "search-knowledge-base"
+      ],
+      "color": "#e8b44a",
+      "subagents": [],
+      "presets": [
+        {
+          "id": "month-end",
+          "name": "Month end",
+          "subagents": [],
+          "prompt": "Review the month's hours in the configured timesheet and the project tracker and propose what is missing."
+        }
+      ]
+    },
+    {
+      "id": "architect",
+      "name": "Architect",
+      "area": "architecture",
+      "type": "primary",
+      "purpose": "Manages the harness: keeps the catalog consistent, proposes guardrails, tidies the memory and publishes improvements through a pull request.",
+      "useWhen": "The request is about the harness, not a ticket: a new role or skill, a guardrail, the memory or a sync.",
+      "inputs": [
+        "the change request",
+        "catalog.json",
+        "guardrails, memory and sync status"
+      ],
+      "outputs": [
+        "harness change with its test",
+        "sync plan and pull request"
+      ],
+      "permissions": "Edits the harness. Does not change guardrails or publish without confirmation.",
+      "skills": [
+        "load-context",
+        "manage-harness",
+        "runbook"
+      ],
+      "color": "#d4d4cc",
+      "subagents": [
+        "investigator"
+      ],
+      "presets": [
+        {
+          "id": "new-persona",
+          "name": "New persona",
+          "subagents": [
+            "investigator"
+          ],
+          "prompt": "Add the persona the user describes: definition, catalog entry and doctor green."
+        },
+        {
+          "id": "publish-improvements",
+          "name": "Publish improvements",
+          "subagents": [],
+          "prompt": "Prepare the sync: tests green, plan and a file-by-file review with the person."
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "load-context",
+      "name": "Load context",
+      "summary": "Loads project, reports, guardrails and memory before starting.",
+      "askLike": "Load the context before starting"
+    },
+    {
+      "id": "investigate-ticket",
+      "name": "Investigate a ticket",
+      "summary": "Report with evidence before touching code.",
+      "askLike": "Investigate DEMO-101"
+    },
+    {
+      "id": "triage-failure",
+      "name": "Triage a failure",
+      "summary": "Category and cause of a failing test or run.",
+      "askLike": "Why did regression build 120 fail?"
+    },
+    {
+      "id": "design-test-cases",
+      "name": "Design test cases",
+      "summary": "Structured analysis, test suite, RTM and coverage.",
+      "askLike": "Build the test cases for DEMO-101"
+    },
+    {
+      "id": "test-plan",
+      "name": "Test plan",
+      "summary": "Risk-based scope, strategy and measurable criteria.",
+      "askLike": "Prepare the test plan for the December release"
+    },
+    {
+      "id": "automate-test-case",
+      "name": "Automate a test case",
+      "summary": "Implementation on the ticket branch, with a run.",
+      "askLike": "Automate the approved test cases of DEMO-101"
+    },
+    {
+      "id": "review-pipeline",
+      "name": "Review a pipeline",
+      "summary": "Build diagnosis and CI/CD adjustments.",
+      "askLike": "Find out why the nightly suite takes twice as long"
+    },
+    {
+      "id": "bug-report",
+      "name": "Bug report",
+      "summary": "Defect with evidence, steps, expected and actual result, and classification.",
+      "askLike": "Report the defect found while testing DEMO-101"
+    },
+    {
+      "id": "test-data",
+      "name": "Test data",
+      "summary": "Which data each test case needs and how to get it read-only.",
+      "askLike": "Get the test data for the DEMO-101 test cases"
+    },
+    {
+      "id": "quarantine-flaky",
+      "name": "Quarantine flaky tests",
+      "summary": "Measures flakiness and proposes quarantine with ticket, owner and review date.",
+      "askLike": "This test fails one run out of five: what do we do with it?"
+    },
+    {
+      "id": "runbook",
+      "name": "Runbooks",
+      "summary": "Finds, follows and maintains operational procedures, checklists and incident playbooks.",
+      "askLike": "Find the runbook for adding a phone to the device farm and follow it step by step"
+    },
+    {
+      "id": "sync-test-cases",
+      "name": "Sync test cases",
+      "summary": "Pushes the test suite to the project's test management tool, without duplicates and with confirmation.",
+      "askLike": "Load the DEMO-101 test cases into the test management tool"
+    },
+    {
+      "id": "quality-status",
+      "name": "Quality status",
+      "summary": "QA progress report with the source of every number.",
+      "askLike": "Build the quality status for the last two weeks"
+    },
+    {
+      "id": "estimate-effort",
+      "name": "Estimate effort",
+      "summary": "Atomic tasks and assumptions of a QA estimate.",
+      "askLike": "Estimate the testing for the payments module"
+    },
+    {
+      "id": "risk-matrix",
+      "name": "Risk matrix",
+      "summary": "Risks, rating and treatment actions.",
+      "askLike": "Update the project's risk matrix"
+    },
+    {
+      "id": "meeting-notes",
+      "name": "Meeting notes",
+      "summary": "Agreements and action items from a transcript.",
+      "askLike": "Write the meeting notes for this transcript"
+    },
+    {
+      "id": "search-knowledge-base",
+      "name": "Search the knowledge base",
+      "summary": "The organization's internal documentation, through the configured connector.",
+      "askLike": "Where is our testing procedure documented?"
+    },
+    {
+      "id": "onboarding",
+      "name": "Onboarding",
+      "summary": "Verifiable checklist for someone joining the team.",
+      "askLike": "Prepare the onboarding for someone new on the team"
+    },
+    {
+      "id": "log-hours",
+      "name": "Log hours",
+      "summary": "Reviews, proposes and logs hours with confirmation.",
+      "askLike": "Review my November hours and propose what is missing"
+    },
+    {
+      "id": "configure-project",
+      "name": "Configure",
+      "summary": "Global and per-project setup, and connectors.",
+      "askLike": "Set up the harness for a new project"
+    },
+    {
+      "id": "manage-harness",
+      "name": "Manage the harness",
+      "summary": "New roles and skills, new guardrails and publishing improvements.",
+      "askLike": "Add a new skill to the harness"
+    }
+  ],
+  "mapPurpose": "How a ticket moves forward and where it stops until the QA person decides.",
+  "map": [
+    {
+      "step": 1,
+      "name": "Load context",
+      "persona": "orchestrator",
+      "skill": "load-context",
+      "produces": "project, ticket and memory context"
+    },
+    {
+      "step": 2,
+      "name": "Investigate",
+      "persona": "investigator",
+      "skill": "investigate-ticket",
+      "produces": "investigations/<TICKET>.md"
+    },
+    {
+      "step": 3,
+      "name": "Approve the report",
+      "persona": "human",
+      "control": "The QA person approves the report with \"approve <TICKET>\": the hash, who and when are recorded. The hook blocks code until then, and again if the report changes afterwards."
+    },
+    {
+      "step": 4,
+      "name": "Analyze",
+      "persona": "qa-analyst",
+      "skill": "design-test-cases",
+      "produces": "<TICKET>-analysis.md",
+      "control": "Validator: identifiers, evidence and final status."
+    },
+    {
+      "step": 5,
+      "name": "Design test cases",
+      "persona": "test-designer",
+      "skill": "design-test-cases",
+      "produces": "<TICKET>-cases.md",
+      "control": "Validator: traces, RTM and coverage totals."
+    },
+    {
+      "step": 6,
+      "name": "Approve the test cases",
+      "persona": "human",
+      "control": "The QA person reviews the coverage and the gaps."
+    },
+    {
+      "step": 7,
+      "name": "Automate",
+      "persona": "automation-engineer",
+      "skill": "automate-test-case",
+      "produces": "ticket branch and run",
+      "control": "Hook: no disabled tests, no bulk git add."
+    },
+    {
+      "step": 8,
+      "name": "Integrate",
+      "persona": "ci-cd",
+      "skill": "review-pipeline",
+      "produces": "validation build"
+    },
+    {
+      "step": 9,
+      "name": "Confirm commit, push and PR",
+      "persona": "human",
+      "control": "Nothing is published without confirmation. The hook blocks pushes to protected branches."
+    },
+    {
+      "step": 10,
+      "name": "Close",
+      "persona": "admin",
+      "skill": "log-hours",
+      "produces": "ticket summary and hours proposal",
+      "control": "Every external write asks for confirmation."
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "report-first",
+      "rule": "Report first",
+      "detail": "No edits in repos/ without an approved investigations/<TICKET>.md, or if the report changed after approval.",
+      "applies": "block"
+    },
+    {
+      "id": "human-approval",
+      "rule": "Approval is human",
+      "detail": "The agent cannot write Status: ready, run approve or unapprove, or touch the approvals record.",
+      "applies": "block"
+    },
+    {
+      "id": "tests-active",
+      "rule": "Tests are not silenced",
+      "detail": "Adding @skip, @Ignore, .skip or .only, or deleting a test.",
+      "applies": "block"
+    },
+    {
+      "id": "read-only-data",
+      "rule": "Read-only data",
+      "detail": "SQL writes against the project's databases.",
+      "applies": "block"
+    },
+    {
+      "id": "protected-branches",
+      "rule": "Protected branches",
+      "detail": "Direct push to main, master, develop or dev.",
+      "applies": "block"
+    },
+    {
+      "id": "clean-commits",
+      "rule": "Clean commits",
+      "detail": "Bulk git add and messages with tool attribution.",
+      "applies": "block"
+    },
+    {
+      "id": "external-writes",
+      "rule": "External writes",
+      "detail": "Creating or editing tickets, commenting and logging hours through a connector.",
+      "applies": "confirm"
+    },
+    {
+      "id": "confidentiality",
+      "rule": "Confidentiality",
+      "detail": "Project material lives in folders that are not versioned in the harness repository.",
+      "applies": "doctor check",
+      "fixed": true
+    },
+    {
+      "id": "protected-audit-log",
+      "rule": "The agent does not touch the audit log",
+      "detail": "Editing or deleting project/audit-log.jsonl. Every block, confirmation, approval and guardrail change is chained to the previous one.",
+      "applies": "block",
+      "fixed": true
+    },
+    {
+      "id": "protected-secrets",
+      "rule": "Credentials belong to the person",
+      "detail": "Reading, showing or entering the timesheet API key from the agent.",
+      "applies": "block",
+      "fixed": true
+    },
+    {
+      "id": "protected-guardrails",
+      "rule": "The agent does not change guardrails",
+      "detail": "Turning a guardrail off or on, adding one, or editing the hook and its configuration is done by the person from their terminal or the layout.",
+      "applies": "block",
+      "fixed": true
+    }
+  ]
+}

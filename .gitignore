@@ -1,0 +1,12 @@
+# Project material stays out of the harness repository
+repos/*
+!repos/.gitkeep
+project/*
+!project/.gitkeep
+investigations/*
+!investigations/.gitkeep
+.claude/settings.local.json
+.mcp.json
+tools/demos/pylibs/
+tools/demos/fonts/
+tools/demos/casts/

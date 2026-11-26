@@ -1,0 +1,160 @@
+{
+  "id": "root",
+  "type": "column",
+  "titlebar": "none",
+  "traffic_lights": [
+    14,
+    22
+  ],
+  "theme": "QA-Harness",
+  "font": "JetBrains Mono",
+  "ui_font": "Manrope",
+  "terminal_padding": [
+    10,
+    8
+  ],
+  "terminal_opacity": 1,
+  "preview": "layouts/QA-Harness.png",
+  "background": "#141416",
+  "resizable": false,
+  "children": [
+    {
+      "id": "topbar",
+      "type": "block",
+      "size": {
+        "px": 46
+      },
+      "window_drag": true,
+      "content": {
+        "mod": "qa-harness",
+        "props": {
+          "role": "topbar",
+          "root": "__ROOT__",
+          "launcher": "__LAUNCHER__",
+          "animation": "__ANIMATION__",
+          "title": "__TITLE__"
+        }
+      }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "padding": [
+        8,
+        8
+      ],
+      "gap": 8,
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "block",
+          "size": {
+            "px": 300
+          },
+          "min": 240,
+          "max": 440,
+          "radius": 10,
+          "background": "#1f1f23",
+          "border": {
+            "width": 1,
+            "color": "#3d3d44"
+          },
+          "content": {
+            "mod": "qa-harness",
+            "props": {
+              "role": "sidebar",
+              "root": "__ROOT__",
+              "launcher": "__LAUNCHER__",
+              "animation": "__ANIMATION__"
+            }
+          }
+        },
+        {
+          "id": "center",
+          "type": "stack",
+          "active": "main",
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "header": {
+                    "content": {
+                      "mod": "qa-harness",
+                      "props": {
+                        "role": "panel",
+                        "root": "__ROOT__",
+                        "launcher": "__LAUNCHER__",
+                        "animation": "__ANIMATION__"
+                      }
+                    },
+                    "height": 30,
+                    "position": "top",
+                    "reveal": "always"
+                  },
+                  "background": "background",
+                  "border": {
+                    "width": 1,
+                    "color": "#3d3d44"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "#0a84e8"
+                  },
+                  "radius": 8,
+                  "gap": 8,
+                  "lone": true
+                }
+              }
+            },
+            {
+              "id": "view",
+              "type": "block",
+              "radius": 10,
+              "background": "#1f1f23",
+              "border": {
+                "width": 1,
+                "color": "#3d3d44"
+              },
+              "content": {
+                "mod": "qa-harness",
+                "props": {
+                  "role": "view",
+                  "root": "__ROOT__",
+                  "launcher": "__LAUNCHER__",
+                  "animation": "__ANIMATION__"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "type": "block",
+          "size": {
+            "px": 330
+          },
+          "min": 260,
+          "max": 480,
+          "radius": 10,
+          "background": "#1f1f23",
+          "border": {
+            "width": 1,
+            "color": "#3d3d44"
+          },
+          "content": {
+            "mod": "qa-harness",
+            "props": {
+              "role": "card",
+              "root": "__ROOT__",
+              "launcher": "__LAUNCHER__",
+              "animation": "__ANIMATION__"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
